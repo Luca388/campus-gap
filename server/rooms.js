@@ -4,30 +4,30 @@ import { transaction } from './db.js'
 import { schools } from '../shared/time.js'
 
 export function rooms(api, db) {
+  api.get('/schools', (req, res) => res.json(schools))
   api.get('/rooms', (req, res) => {
     const { campus } = req.query
-    check(
-      Object.values(schools).some((s) => s.campuses.includes(campus)),
-      400,
-      '캠퍼스를 선택하세요.'
-    )
+    const candidates = Object.keys(schools).filter((id) => schools[id].campuses.includes(campus))
+    const school = req.query.school ?? (candidates.length === 1 ? candidates[0] : null)
+    check(candidates.includes(school), 400, '대학교와 캠퍼스를 함께 선택하세요.')
     const rows = db
       .prepare(
         `SELECT b.*,f.room IS NOT NULL AS saved,r.kind,r.created,r.expires FROM rooms b
    LEFT JOIN favorites f ON f.room=b.id AND f.user=?
    LEFT JOIN reports r ON r.room=b.id AND r.state='approved' AND r.expires>?
-   WHERE b.campus=? AND EXISTS(SELECT 1 FROM slots WHERE room=b.id AND source='public') ORDER BY b.building,b.number`
+    WHERE b.school=? AND b.campus=? AND EXISTS(SELECT 1 FROM slots WHERE room=b.id AND source='public') ORDER BY b.building,b.number`
       )
-      .all(req.user?.id ?? 0, req.now, campus)
+      .all(req.user?.id ?? 0, req.now, school, campus)
     const byRoom = new Map(rows.map((r) => [r.id, { ...r, slots: [] }]))
     for (const s of db
       .prepare(
-        'SELECT s.* FROM slots s JOIN rooms b ON s.room=b.id WHERE b.campus=? ORDER BY s.day,s.start'
+        'SELECT s.* FROM slots s JOIN rooms b ON s.room=b.id WHERE b.school=? AND b.campus=? ORDER BY s.day,s.start'
       )
-      .all(campus)) {
-      byRoom
-        .get(s.room)
-        ?.slots.push([s.day, s.start, s.end, ...(s.source === 'manual' ? [s.id] : [])])
+      .all(school, campus)) {
+      const slot = [s.day, s.start, s.end]
+      if (s.source === 'manual') slot.push(s.id)
+      else if (s.uncertain) slot.push('check')
+      byRoom.get(s.room)?.slots.push(slot)
     }
     res.json({ rooms: [...byRoom.values()], now: req.now, user: req.user ?? null })
   })

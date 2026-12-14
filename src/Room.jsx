@@ -21,15 +21,25 @@ export function Timeline({ room, minute }) {
         {times.map((t) => (
           <span
             key={t}
-            className={
-              room.state === 'unknown'
-                ? 'unknown'
-                : room.intervals.some(([, s, e]) => t >= s && t < e)
-                  ? 'class'
-                  : 'free'
-            }
+            className={room.known ? '' : 'unknown'}
             title={clock(t) + ' ~ ' + clock(t + 30)}
-          />
+          >
+            {room.intervals.map(([, s, e, flag]) => {
+              const left = Math.max(t, s)
+              const right = Math.min(t + 30, e)
+              if (left >= right) return null
+              return (
+                <b
+                  key={s}
+                  className={flag === 'check' ? 'check' : 'class'}
+                  style={{
+                    left: ((left - t) / 30) * 100 + '%',
+                    width: ((right - left) / 30) * 100 + '%',
+                  }}
+                />
+              )
+            })}
+          </span>
         ))}
         {minute >= start && <i style={{ left: ((minute - start) / 720) * 100 + '%' }} />}
       </div>
@@ -115,10 +125,11 @@ export function Detail({ room, minute, date, save, report, admin, now, run }) {
       <div className="periods">
         {slots.length
           ? slots.map(([, s, e, id]) => (
-              <span key={s}>
+              <span key={s} className={id === 'check' ? 'check' : ''}>
                 {clock(s)} – {clock(e)}
-                {id && ' · 추가'}
-                {id && admin && (
+                {id === 'check' && ' · 확인 필요'}
+                {Number.isInteger(id) && ' · 추가'}
+                {Number.isInteger(id) && admin && (
                   <button
                     className="icon"
                     aria-label="추가 일정 삭제"
@@ -133,8 +144,8 @@ export function Detail({ room, minute, date, save, report, admin, now, run }) {
       </div>
       {admin && <AddSlots day={day} room={room} run={run} />}
       <div className="notice">
-        정규 시간표 기준이에요. 시험·보강·대관이나 출입 제한이 있을 수 있으니 현장 공지를
-        확인해주세요.
+        {slots.some((slot) => slot[3] === 'check') && '배정이 불확실한 시간은 공강에서 제외해요. '}
+        시험·보강·대관이나 출입 제한은 현장 공지를 확인해 주세요.
       </div>
       <button className="primary wide" onClick={report}>
         <MessageSquarePlus size={18} />

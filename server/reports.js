@@ -30,10 +30,15 @@ function validKind(db, room, kind, now) {
   check(typeof kind === 'string' && Object.hasOwn(kinds, kind), 400, '현장 상태를 선택하세요.')
   if (kind !== 'empty') return
   const { date, day, minute } = kst(now)
-  check(inTerm(room.school, date), 409, '학기 밖의 공강은 확인할 수 없어요.')
+  check(inTerm(room.school, date) && minute >= 480, 409, '조회 범위 밖의 공강은 확인할 수 없어요.')
   const busy = db
-    .prepare('SELECT 1 FROM slots WHERE room=? AND day=? AND start<=? AND end>?')
+    .prepare('SELECT uncertain FROM slots WHERE room=? AND day=? AND start<=? AND end>?')
     .get(room.id, day, minute, minute)
+  check(
+    !busy?.uncertain,
+    409,
+    '강의실 배정을 확인해야 하는 시간에는 공강으로 제보하거나 승인할 수 없어요.'
+  )
   check(!busy, 409, '정규 수업 시간에는 비어 있음으로 제보하거나 승인할 수 없어요.')
 }
 function input(db, req, room) {

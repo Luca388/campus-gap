@@ -1,19 +1,8 @@
-export const schools = {
-  jbnu: {
-    name: '전북대학교',
-    campuses: ['전주', '익산', '남원', '고창', '새만금'],
-    source: 'https://jump.jbnu.ac.kr/link?div=sucrPlan',
-    updated: '2026.12.14',
-    end: '2026-12-22',
-  },
-  dnue: {
-    name: '대구교육대학교',
-    campuses: ['대구'],
-    source:
-      'https://dnue.ac.kr/kor/CMS/Board/Board.do?board_seq=18603&mCode=MN226&mgr_seq=30&mode=view',
-    updated: '2026.08.10',
-    end: '2026-12-21',
-  },
+import schools from './schools.json' with { type: 'json' }
+export { schools }
+export function sourceFor(school, campus) {
+  const entry = schools[school]
+  return entry.editions?.find((item) => item.campuses.includes(campus)) ?? entry
 }
 export const kinds = { busy: '사용 중', locked: '잠김', empty: '비어 있음' }
 export const states = {
@@ -43,5 +32,5 @@ export function weekday(date) {
   return new Date(date + 'T00:00:00Z').getUTCDay() || 7
 }
 export function inTerm(school, date) {
-  return date >= '2026-09-01' && date <= schools[school].end
+  return date >= schools[school].start && date <= schools[school].end
 }

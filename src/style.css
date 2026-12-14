@@ -171,22 +171,39 @@ nav button[aria-current]::after {
   margin-left: auto;
   gap: 22px;
 }
+.schoolPicker {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d9e6e3;
+  border-radius: 10px;
+  background: #fbfdfc;
+}
 .campus {
   position: relative;
-  gap: 6px;
-  font-size: 15px;
+  gap: 5px;
+  padding: 0 10px;
+  min-height: 36px;
+  font-size: 14px;
   font-weight: 650;
   white-space: nowrap;
+}
+.campus + .campus::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 16px;
+  background: var(--line);
 }
 .campus svg:first-child {
   color: var(--teal);
 }
-.campus em {
-  font-style: normal;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 550;
-  margin-left: 2px;
+.campus select:disabled {
+  cursor: default;
+}
+.campus:has(select:not(:disabled)):hover {
+  background: #eff8f5;
+  border-radius: 9px;
 }
 .campus select,
 .date input {
@@ -453,6 +470,10 @@ h1 {
 .legend i:nth-child(2) {
   background: var(--slate);
 }
+.legend i.check,
+.track .check {
+  background: #e2b651;
+}
 .legend i:last-child {
   width: 3px;
   height: 12px;
@@ -580,10 +601,16 @@ h3 button:after {
   pointer-events: auto;
 }
 .track span {
+  position: relative;
+  overflow: hidden;
   flex: 1;
   height: 13px;
   border-radius: 2.5px;
   background: var(--green);
+}
+.track b {
+  position: absolute;
+  height: 100%;
 }
 .track .class {
   background: var(--slate);
@@ -810,6 +837,10 @@ textarea {
   border-radius: 8px;
   display: flex;
   align-items: center;
+}
+.periods .check {
+  background: #fff6db;
+  color: #785605;
 }
 summary {
   color: var(--teal);

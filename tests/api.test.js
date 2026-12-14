@@ -1,15 +1,18 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { once } from 'node:events'
 import { openDB } from '../server/db.js'
 import { createApp } from '../server/app.js'
 import { createUser } from '../server/auth.js'
+import { schools } from '../shared/time.js'
 
 const password = randomUUID()
+const snapshot = JSON.parse(readFileSync('data/rooms.json'))
+const slotCount = snapshot.reduce((n, r) => n + r.slots.length, 0)
 async function setup(t) {
   const db = openDB(':memory:')
   let now = Date.parse('2026-12-14T13:15:00+09:00')
@@ -87,18 +90,22 @@ test('캠퍼스별 실제 등록 수, 본인 즐겨찾기 추가·해제와 중�
   const { db, student, room, accounts, other, list } = await setup(t)
   await accounts()
   const route = '/rooms/' + room + '/favorite'
-  for (const [campus, n] of Object.entries({
-    전주: 606,
-    익산: 26,
-    남원: 7,
-    고창: 5,
-    새만금: 3,
-    대구: 84,
-  })) {
-    const rooms = (await student('/rooms?campus=' + campus)).rooms
-    assert.equal(rooms.length, n)
-    assert.ok(rooms.every((r) => r.campus === campus))
+  assert.deepEqual(await student('/schools'), schools)
+  for (const [school, { campuses }] of Object.entries(schools)) {
+    for (const campus of campuses) {
+      const rooms = (await student('/rooms?' + new URLSearchParams({ school, campus }))).rooms
+      const expected = snapshot.filter((r) => r.school === school && r.campus === campus)
+      assert.ok(rooms.length)
+      assert.equal(rooms.length, expected.length)
+      const slots = new Map(expected.map((r) => [r.building + '/' + r.number, r.slots]))
+      for (const r of rooms) {
+        assert.ok(r.school === school && r.campus === campus)
+        assert.deepEqual(r.slots, slots.get(r.building + '/' + r.number))
+      }
+    }
   }
+  await student('/rooms?campus=대구', 'GET', {}, 400)
+  await student('/rooms?school=jbnu&campus=대구', 'GET', {}, 400)
   await student('/rooms?campus=없음', 'GET', {}, 400)
   await student('/rooms/999999/favorite', 'PUT', { saved: true }, 404)
   await student(route, 'PUT', { saved: 'true' }, 400)
@@ -181,6 +188,27 @@ test('본인 승인 방지 및 나중에 접수된 제보 우선', async (t) => 
   await review(await other(path, 'POST', { kind: 'busy' }, 201), 200)
   await review(old, 409)
 })
+test('배정 확인이 필요한 시간에는 공강 제보와 승인 모두 거절', async (t) => {
+  const { accounts, student, other, admin, advance, list } = await setup(t)
+  await accounts()
+  const r = (await student(list)).rooms.find(
+    (r) => r.building === '공과대학 8호관' && r.number === '208'
+  )
+  assert.ok(r.slots.some(([d, a, b, f]) => d === 1 && a === 660 && b === 840 && f === 'check'))
+  const path = '/rooms/' + r.id + '/reports'
+  const err = await student(path, 'POST', { kind: 'empty' }, 409)
+  assert.match(err.error, /배정을 확인/)
+  await student(path, 'POST', { kind: 'locked' }, 201)
+  advance(45)
+  await other(path, 'POST', { kind: 'empty' }, 201)
+  const future = (await student(list)).rooms.find(
+    (r) => r.building === '공과대학 8호관' && r.number === '301'
+  )
+  advance(270) // 18:30 제보, 19:00부터 배정 불확실
+  const pending = await student('/rooms/' + future.id + '/reports', 'POST', { kind: 'empty' }, 201)
+  advance(30)
+  await admin('/reports/' + pending.id + '/review', 'POST', { state: 'approved', version: 1 }, 409)
+})
 test('승인 이력 저장 오류 발생 시 기존 승인 및 새 접수 상태 모두 롤백', async (t) => {
   const { accounts, student, other, admin, path, db } = await setup(t)
   await accounts()
@@ -251,14 +279,13 @@ test('SQLite 재시작 시 회원·시간표 유지 및 중복 초기화 방지'
   db.close()
   const next = openDB(path)
   assert.equal(next.prepare('SELECT count(*) n FROM users').get().n, 1)
-  assert.equal(next.prepare('SELECT count(*) n FROM slots').get().n, 4396)
+  assert.equal(next.prepare('SELECT count(*) n FROM slots').get().n, slotCount)
   next.close()
 })
 test('시간표 갱신 후 즐겨찾기 유지, 수동 일정과 충돌하면 전체 롤백', async (t) => {
   const { db, accounts, student, room, admin } = await setup(t)
   const { importSnapshot } = await import('../server/snapshot.js')
   const { transaction } = await import('../server/db.js')
-  const { readFileSync } = await import('node:fs')
   await accounts()
   await student('/rooms/' + room + '/favorite', 'PUT', { saved: true })
   await admin('/rooms/' + room + '/slots', 'POST', { slots: [[7, 480, 540]] }, 201)
@@ -266,6 +293,47 @@ test('시간표 갱신 후 즐겨찾기 유지, 수동 일정과 충돌하면 �
   const next = JSON.parse(readFileSync('data/rooms.json'))
   next.find((r) => r.number === '312' && r.building === '공과대학 5호관').slots.push([7, 480, 540])
   assert.throws(() => transaction(db, () => importSnapshot(db, next)), /일정 충돌/)
-  assert.equal(db.prepare('SELECT count(*) n FROM slots').get().n, 4397)
+  assert.equal(db.prepare('SELECT count(*) n FROM slots').get().n, slotCount + 1)
   assert.equal(db.prepare('SELECT room FROM favorites').get().room, room)
+})
+test('이전 DB에 배정 상태 열을 한 번만 추가하고 기존 수동 일정과 즐겨찾기 보존', async (t) => {
+  const { DatabaseSync } = await import('node:sqlite')
+  const dir = mkdtempSync(join(tmpdir(), 'gap-migrate-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const path = join(dir, 'old.sqlite')
+  const old = new DatabaseSync(path)
+  old.exec(readFileSync('server/schema.sql', 'utf8').replace(/^.*uncertain INTEGER.*$/m, ''))
+  old.exec(`INSERT INTO users VALUES(1,'이전계정','test','student');
+    INSERT INTO rooms VALUES(5,'jbnu','전주','공과대학 5호관','312');
+    INSERT INTO slots VALUES(10,5,7,480,540,'manual');
+    INSERT INTO favorites VALUES(1,5);`)
+  old.close()
+  const { importSnapshot } = await import('../server/snapshot.js')
+  const { transaction } = await import('../server/db.js')
+  const changed = openDB(path)
+  transaction(changed, () => importSnapshot(changed))
+  changed.close()
+  const next = openDB(path)
+  assert.equal(next.prepare('SELECT uncertain FROM slots WHERE id=10').get().uncertain, 0)
+  assert.equal(
+    next.prepare('SELECT number FROM rooms JOIN favorites ON rooms.id=favorites.room').get().number,
+    '312'
+  )
+  assert.equal(
+    next.prepare('SELECT sum(uncertain) AS n FROM slots').get().n,
+    snapshot.reduce((n, r) => n + r.slots.filter((s) => s[3] === 'check').length, 0)
+  )
+  assert.deepEqual(next.prepare('PRAGMA foreign_key_check').all(), [])
+  next.close()
+})
+test('동명 캠퍼스 누락 및 알 수 없는 배정 상태가 들어오면 공개 시간표 보존', async (t) => {
+  const { db } = await setup(t)
+  const { importSnapshot } = await import('../server/snapshot.js')
+  const { transaction } = await import('../server/db.js')
+  const apply = (rows) => transaction(db, () => importSnapshot(db, rows))
+  assert.throws(() => apply(snapshot.filter((r) => r.school !== 'dnue')), /캠퍼스 누락/)
+  const invalid = structuredClone(snapshot)
+  invalid[0].slots[0][3] = 'tentative'
+  assert.throws(() => apply(invalid), /배정 상태/)
+  assert.equal(db.prepare('SELECT count(*) n FROM slots').get().n, slotCount)
 })

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { X, ExternalLink, LockKeyhole, Users, DoorOpen, Inbox, Check } from 'lucide-react'
-import { kinds, states, schools, kst, clock } from '../shared/time'
+import { kinds, states, schools, sourceFor, kst, clock } from '../shared/time'
 import { dateLabel } from './model'
 
 export function Dialog({ children, close, title }) {
@@ -98,7 +98,7 @@ export function ReportForm({ room, edit, run }) {
     >
       <h2>{edit ? '제보 수정' : '현장 상태 제보'}</h2>
       <p>
-        {room.building} {room.number}호 · 지금 현장 기준
+        {schools[room.school].name} {room.campus} · {room.building} {room.number}호 · 지금 현장 기준
       </p>
       <div className="choices">
         {Object.entries(kinds).map(([id, name]) => {
@@ -121,8 +121,8 @@ export function ReportForm({ room, edit, run }) {
         />
       </label>
       <div className="notice">
-        관리자 검토 후 상태만 공개돼요. 제보는 처음 접수한 시점부터 60분 동안 유효해요. 수업 중에는
-        비어 있음으로 제보할 수 없어요.
+        관리자 검토 후 상태만 공개돼요. 제보는 처음 접수한 시점부터 60분 동안 유효해요. 수업 중이거나
+        배정을 확인해야 하는 시간에는 ‘비어 있음’으로 제보할 수 없어요.
       </div>
       <button className="primary wide">{edit ? '수정 완료' : '제보 보내기'}</button>
     </form>
@@ -199,27 +199,28 @@ export function ReportList({ review, items, edit, run }) {
     </section>
   )
 }
-export function Sources({ school }) {
+export function Sources({ school, campus }) {
   const s = schools[school]
+  const edition = sourceFor(school, campus)
   return (
     <>
       <h2>시간표 안내</h2>
-      <h4>{s.name} · 2026년 2학기</h4>
+      <h4>
+        {s.name} {campus}캠퍼스 · {s.term}
+      </h4>
       <p>
-        {s.updated} 공개 자료를 기준으로 한 주간 수업 시간표예요. 9월 1일부터 12월 {s.end.slice(-2)}
-        일까지의 정규 수업을 표시해요.
+        {edition.updated} 기준 공개 자료예요. {s.start.replaceAll('-', '.')}부터{' '}
+        {s.end.replaceAll('-', '.')}까지 정규 시간표를 표시해요.
       </p>
+      <p>{s.coverage}</p>
       <p>
-        {school === 'jbnu'
-          ? '개설강좌에서 학부 강의실을 추렸어요. 같은 강의실의 대학원 수업도 포함돼요.'
-          : '학부 강의시간표의 월~금 자료를 읽었어요.'}{' '}
-        여러 방이 한 수업에 배정되면 해당 시간 전부를 수업으로 표시해요. 쉬는 시간도 수업에 포함돼요.
+        여러 강의실 중 어느 곳에서 수업하는지 불분명하면 ‘확인 필요’로 표시하고 공강에서 제외해요.
       </p>
       <p>
         공강은 등록된 수업이 없는 시간이에요. 시간표 변경, 시험, 대관, 공휴일과 실습실 출입 제한은
         별도로 확인하세요. 승인된 현장 제보는 현재 시각에만 반영해요.
       </p>
-      <a className="primary wide" target="_blank" rel="noreferrer" href={s.source}>
+      <a className="primary wide" target="_blank" rel="noreferrer" href={edition.source}>
         학교 자료 열기 <ExternalLink size={16} />
       </a>
     </>

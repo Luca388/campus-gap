@@ -26,7 +26,7 @@
     max-width: 164px;
   }
 }
-@media (max-width: 930px) {
+@media (max-width: 1000px) {
   .top {
     height: auto;
     gap: 0;
@@ -129,10 +129,8 @@
   .campus {
     font-size: 13px;
     gap: 3px;
-  }
-  .campus em {
-    font-size: 12px;
-    margin: 0;
+    padding: 0 7px;
+    min-height: 32px;
   }
   .campus svg:first-child {
     display: none;
@@ -357,6 +355,8 @@
   }
   .campus {
     font-size: 12px;
+    padding: 0 4px;
+    gap: 1px;
   }
   .account {
     gap: 6px;
@@ -392,5 +392,33 @@
   }
   .chips {
     gap: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .top {
+    position: relative;
+    padding-top: 12px;
+  }
+  .account {
+    display: contents;
+  }
+  .login,
+  .profile {
+    margin-left: auto;
+  }
+  .schoolPicker {
+    order: 2;
+    width: 100%;
+    margin-top: 12px;
+  }
+  .campus {
+    flex: 1;
+    justify-content: center;
+    font-size: 13px;
+    gap: 5px;
+    min-height: 36px;
+  }
+  .campus svg:first-child {
+    display: block;
   }
 }

@@ -14,6 +14,14 @@ import {
 import { dateLabel, labels } from './model'
 import { clock, kst, schools } from '../shared/time'
 
+const firstDay = Object.values(schools)
+  .map((s) => s.start)
+  .sort()[0]
+const lastDay = Object.values(schools)
+  .map((s) => s.end)
+  .sort()
+  .at(-1)
+
 function Picker({ icon: Icon, children, label, value, onChange, className = '' }) {
   return (
     <label className={'picker ' + className}>
@@ -64,12 +72,12 @@ export function Hero({ filters, set, now, school, info }) {
         </form>
       </div>
       <button className="source" onClick={info}>
-        <CircleHelp size={14} /> {schools[school].name} · 2026년 2학기
+        <CircleHelp size={14} /> {schools[school].name} · {schools[school].term}
       </button>
     </section>
   )
 }
-export function Filters({ buildings, filters, set, reset, date, now }) {
+export function Filters({ buildings, filters, set, reset, date, now, times }) {
   const live = kst(now)
   return (
     <section id="results" className="filters">
@@ -95,8 +103,8 @@ export function Filters({ buildings, filters, set, reset, date, now }) {
         <input
           aria-label="조회 날짜"
           type="date"
-          min="2026-09-01"
-          max="2026-12-22"
+          min={firstDay}
+          max={lastDay}
           value={date}
           onClick={(e) => {
             try {
@@ -112,7 +120,7 @@ export function Filters({ buildings, filters, set, reset, date, now }) {
         <option value="">
           {date === live.date ? '현재 시간' : '같은 시각'} · {clock(live.minute)}
         </option>
-        {Array.from({ length: 32 }, (_, i) => clock(480 + 30 * i)).map((v) => (
+        {times.map((v) => (
           <option key={v} value={v}>
             {v}
           </option>

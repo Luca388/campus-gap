@@ -33,10 +33,15 @@ export function describe(room, date, minute, now) {
   const current = intervals.find(([, s, e]) => s <= minute && minute < e)
   const next = intervals.find(([, s]) => s > minute)
   let state = 'free',
-    summary = next ? clock(next[1]) + ' 다음 수업' : '남은 수업 없음'
+    summary = next
+      ? clock(next[1]) + (next[3] === 'check' ? '부터 확인 필요' : ' 다음 수업')
+      : '남은 수업 없음'
   if (!known || minute < 480 || minute >= 1440) {
     state = 'unknown'
     summary = !known ? '학기 시간표 범위 밖' : '08:00부터 조회 가능'
+  } else if (current?.[3] === 'check') {
+    state = 'unknown'
+    summary = clock(current[2]) + '까지 배정 불확실'
   } else if (current) {
     state = 'class'
     summary = clock(current[2]) + ' 수업 종료'
@@ -48,9 +53,10 @@ export function describe(room, date, minute, now) {
   return {
     ...room,
     state,
+    known,
     intervals,
     summary,
-    live: current && live === 'empty' ? null : live,
+    live: state !== 'free' && live === 'empty' ? null : live,
     gap: state === 'free' ? (next?.[1] ?? 1440) - minute : 0,
   }
 }
@@ -64,10 +70,20 @@ const normalize = (s) =>
     .replace(/(\d)호$/, '$1')
 export function matches(room, search) {
   const key = normalize(room.building + ' ' + room.number)
+  const code = normalize(room.building.replace(/동$/, '') + '-' + room.number)
   return search
     .trim()
     .split(/\s+/)
-    .every((token) => key.includes(normalize(token)))
+    .every((token) => key.includes(normalize(token)) || code.includes(normalize(token)))
+}
+export function timeOptions(rooms) {
+  const times = new Set(Array.from({ length: 64 }, (_, i) => 480 + 15 * i))
+  for (const room of rooms)
+    for (const [, start, end] of room.slots) {
+      times.add(start)
+      if (end < 1440) times.add(end)
+    }
+  return [...times].sort((a, b) => a - b).map(clock)
 }
 export const order = (a, b) => {
   const priority = (r) => (r.building.startsWith('공과대학') ? 0 : 1)

@@ -14,6 +14,8 @@ playwright-report/
 *.pem
 *.key
 *.xlsx
+*.xls
+_workspace/
 *.aiff
 *.webm
 *.tgz

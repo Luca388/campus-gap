@@ -1,6 +1,9 @@
 .git
 .env*
 .local
+_workspace
+*.xls
+*.xlsx
 *.sqlite*
 node_modules
 .venv

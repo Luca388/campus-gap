@@ -1,9 +1,9 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Search, RotateCcw, CircleHelp } from 'lucide-react'
-import { schools, kst, toMinute } from '../shared/time'
-import { api, describe, matches, order } from './model'
-import { Header, Pages, campuses } from './Navigation'
+import { schools, kst, toMinute, sourceFor, inTerm } from '../shared/time'
+import { api, describe, matches, order, timeOptions } from './model'
+import { Header, Pages } from './Navigation'
 import { Hero, Filters, Categories, Sort } from './Search'
 import { Card, Detail } from './Room'
 import { Dialog, Auth, ReportForm, ReportList, Sources } from './Dialogs'
@@ -23,10 +23,14 @@ const defaults = {
 const size = 12
 
 function App() {
-  const [campus, changeCampus] = useState(() =>
-    campuses.includes(localStorage.campus) ? localStorage.campus : '전주'
-  )
-  const school = Object.keys(schools).find((id) => schools[id].campuses.includes(campus))
+  const [{ school, campus }, changeCampus] = useState(() => {
+    // 이전 버전은 전북대·대구교대의 캠퍼스 이름만 저장했다.
+    const { school, campus } = localStorage
+    const id = school || (campus === '대구' ? 'dnue' : 'jbnu')
+    if (Object.hasOwn(schools, id) && schools[id].campuses.includes(campus))
+      return { school: id, campus }
+    return { school: 'jbnu', campus: schools.jbnu.campuses[0] }
+  })
   const [data, update] = useState({ rooms: [], now: Date.now(), user: null })
   const { rooms, now, user } = data
   const [tab, select] = useState('home')
@@ -73,7 +77,7 @@ function App() {
       timeout
     async function load() {
       try {
-        const result = await api('/rooms?campus=' + encodeURIComponent(campus))
+        const result = await api('/rooms?' + new URLSearchParams({ school, campus }))
         if (cancelled) return
         if ((!result.user && tab !== 'home') || (tab === 'review' && result.user?.role !== 'admin')) {
           navigate('home')
@@ -96,7 +100,7 @@ function App() {
       cancelled = true
       clearTimeout(timeout)
     }
-  }, [campus, revision, tab])
+  }, [school, campus, revision, tab])
   async function run(path, method, body, message, dismiss = true) {
     if (inFlight.current) return
     inFlight.current = true
@@ -121,6 +125,7 @@ function App() {
   const { date: today, minute: current } = kst(now)
   const date = filters.date || today
   const minute = filters.time ? toMinute(filters.time) : current
+  const times = useMemo(() => timeOptions(rooms), [rooms])
   const all = useMemo(
     () => rooms.map((r) => describe(r, date, minute, now)),
     [rooms, date, minute, now]
@@ -161,9 +166,11 @@ function App() {
     <>
       <Header
         {...{ navigate, admin, tab, user, school, campus, run, auth }}
-        switchTo={(value) => {
-          localStorage.campus = value
-          changeCampus(value)
+        switchTo={(school, campus) => {
+          localStorage.school = school
+          localStorage.campus = campus
+          changeCampus({ school, campus })
+          update((old) => ({ ...old, rooms: [] }))
           reset()
           ready(false)
           close()
@@ -196,14 +203,23 @@ function App() {
                 </p>
               </section>
             )}
-            <Filters {...{ buildings, filters, set, reset, date, minute, now }} />
+            <Filters {...{ buildings, filters, set, reset, date, times, now }} />
+            {!inTerm(school, date) && (
+              <div className="notice">
+                {schools[school].term} 시간표 범위 밖이에요. 조회 가능한 기간은{' '}
+                {schools[school].start} ~ {schools[school].end}예요.{' '}
+                <button
+                  onClick={() =>
+                    set({ date: schools[school].end, time: '13:00', type: 'all', duration: '' })
+                  }
+                >
+                  학기 마지막 날 보기
+                </button>
+              </div>
+            )}
             <Categories {...{ rows, filters, set, reset }} />
             <div className="legend">
-              <span>
-                {date.startsWith('2026-12')
-                  ? '정규 시간표 기준 · 시험 및 보강은 현장 확인'
-                  : '정규 시간표 기준 · 실제 이용 전 현장 확인'}
-              </span>
+              <span>{sourceFor(school, campus).updated} 시간표 기준 · 시험·보강은 현장 확인</span>
               <button onClick={info} aria-label="시간표 안내">
                 <CircleHelp size={15} />
               </button>
@@ -212,6 +228,8 @@ function App() {
                 공강
                 <i />
                 수업
+                <i className="check" />
+                확인 필요
                 <i />
                 조회 시각
               </div>
@@ -261,7 +279,7 @@ function App() {
           close={close}
         >
           {modal.type === 'auth' && <Auth run={run} />}
-          {modal.type === 'info' && <Sources school={school} />}
+          {modal.type === 'info' && <Sources {...{ school, campus }} />}
           {modal.type === 'detail' && selected && (
             <Detail
               room={selected}

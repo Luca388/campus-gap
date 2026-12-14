@@ -230,8 +230,42 @@ svg .title {
   border: 0;
   border-radius: 0;
 }
-section:nth-child(3) svg { width: 91%; }
+section:nth-child(3) svg { width: 89%; }
 section:nth-child(4) svg { width: 95%; }
 section:nth-child(4) .crop {height:230px}
 .split figure {margin-bottom:0}
 .split figure { min-width: 0; }
+
+.evidence {
+  display: grid;
+  grid-template-columns: 228px 1fr;
+  align-items: center;
+  gap: 28px;
+}
+.evidence figure {
+  margin: 4px 0;
+}
+.evidence h3 {
+  margin-top: 0;
+}
+h3 small {
+  color: #53706e;
+  font-weight: 500;
+  display: inline;
+}
+.checks {
+  table-layout: fixed;
+  font-size: 13px;
+  line-height: 1.36;
+}
+.checks td, .checks th {
+  padding: 5px 8px;
+}
+.checks th:first-child {width: 21%;}
+.checks th:nth-child(2) {width: 27%;}
+.checks th:nth-child(3) {width: 25%;}
+.checks th:nth-child(4) {width: 27%;}
+
+section:nth-child(3) .compact td {padding-block: 5px;}
+section:nth-child(7) .checks td {padding-block: 6px;}
+section:nth-child(8) .checks td {padding-block: 4px;}

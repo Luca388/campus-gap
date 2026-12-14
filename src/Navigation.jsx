@@ -2,6 +2,7 @@ import {
   Bookmark,
   Search,
   MapPin,
+  GraduationCap,
   ChevronDown,
   ClipboardCheck,
   MessageSquareText,
@@ -16,7 +17,49 @@ const tabs = {
   mine: ['내 제보', MessageSquareText],
   review: ['제보 검토', ClipboardCheck],
 }
-export const campuses = Object.values(schools).flatMap((s) => s.campuses)
+function SchoolPicker({ school, campus, switchTo }) {
+  const { name, campuses } = schools[school]
+  return (
+    <div className="schoolPicker" role="group" aria-label="대학과 캠퍼스">
+      <label className="campus">
+        <GraduationCap size={18} />
+        <span>{name}</span>
+        <ChevronDown size={14} />
+        <select
+          aria-label="대학교 선택"
+          value={school}
+          onChange={(e) => {
+            const id = e.target.value
+            switchTo(id, schools[id].campuses[0])
+          }}
+        >
+          {Object.entries(schools).map(([id, item]) => (
+            <option key={id} value={id}>
+              {item.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="campus">
+        <MapPin size={15} />
+        <span>{campus}</span>
+        {campuses.length > 1 && <ChevronDown size={14} />}
+        <select
+          aria-label="캠퍼스 선택"
+          value={campus}
+          disabled={campuses.length === 1}
+          onChange={(e) => switchTo(school, e.target.value)}
+        >
+          {campuses.map((value) => (
+            <option key={value} value={value}>
+              {value}캠퍼스
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  )
+}
 
 export function Header({ navigate, admin, tab, user, school, campus, run, auth, switchTo }) {
   return (
@@ -42,31 +85,7 @@ export function Header({ navigate, admin, tab, user, school, campus, run, auth, 
           )}
         </nav>
         <div className="account">
-          <label className="campus">
-            <MapPin size={17} />
-            <span>
-              {schools[school].name} <em>{campus}</em>
-            </span>
-            <ChevronDown size={15} />
-            <select
-              aria-label="학교 및 캠퍼스 선택"
-              value={campus}
-              onChange={(e) => {
-                if (e.target.value === campus) return
-                switchTo(e.target.value)
-              }}
-            >
-              {Object.values(schools).map((s) => (
-                <optgroup label={s.name} key={s.name}>
-                  {s.campuses.map((c) => (
-                    <option key={c} value={c}>
-                      {s.name} · {c}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
-          </label>
+          <SchoolPicker {...{ school, campus, switchTo }} />
           {user ? (
             <button
               className="profile"

@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS slots (
   day INTEGER NOT NULL CHECK(day BETWEEN 1 AND 7),
   start INTEGER NOT NULL, end INTEGER NOT NULL CHECK(480 <= start AND start < end AND end <= 1440),
   source TEXT NOT NULL DEFAULT 'public' CHECK(source IN ('public','manual')),
+  uncertain INTEGER NOT NULL DEFAULT 0 CHECK(uncertain IN (0,1)),
   UNIQUE(room, day, start)
 );
 CREATE TABLE IF NOT EXISTS favorites (

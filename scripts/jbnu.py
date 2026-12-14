@@ -26,7 +26,7 @@ def room_names(value):
         yield ('jbnu', campus, building, number)
 
 
-def collect(path, schedule):
+def collect(path, schedule, confirmed=None):
     book = load_workbook(path, data_only=True, read_only=True)
     rows = book.active.values
     headers = next(rows)
@@ -36,7 +36,8 @@ def collect(path, schedule):
     matched = multi = total = 0
     for row in rows:
         total += 1
-        rooms = list(room_names(row[col] or ''))
+        rooms = list(dict.fromkeys(room_names(row[col] or '')))
+        certain = len(rooms) == 1 and (row[col] or '').count(':') == 1
         if path.stem == '대학원':
             # Graduate classes block time in shared rooms, not dedicated research spaces.
             rooms = [r for r in rooms if r in schedule]
@@ -51,7 +52,10 @@ def collect(path, schedule):
                 minute = 480 + int(hour) * 60 + (30 if half == 'B' else 0)
                 if minute >= 1440:
                     raise ValueError('Invalid period')
-                schedule[room].add(('월화수목금토일'.index(day) + 1, minute))
+                entry = ('월화수목금토일'.index(day) + 1, minute)
+                schedule[room].add(entry)
+                if certain and confirmed is not None:
+                    confirmed[room].add(entry)
     book.close()
     print(path.stem, 'total', total, 'matched', matched, 'multiple', multi)
     if not total or (not matched and path.stem != '군사학'):

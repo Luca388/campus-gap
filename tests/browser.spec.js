@@ -31,7 +31,8 @@ test('공대 검색·요일별 수업·시간 경계·공강 길이·학교 전�
   await expect(page.getByText('조건에 맞는', { exact: false })).toBeVisible()
   await page.getByLabel('조회 시각', { exact: true }).selectOption('13:00')
   await expect(page.locator('article')).toHaveCount(1)
-  await page.getByLabel('학교 및 캠퍼스 선택').selectOption('대구')
+  await page.getByLabel('대학교 선택').selectOption('dnue')
+  await expect(page.getByLabel('캠퍼스 선택')).toHaveValue('대구')
   await expect(page.locator('.chip.all')).toContainText('84')
   await page.reload()
   await expect(page.locator('.chip.all')).toContainText('84')
@@ -112,4 +113,65 @@ test('모바일 너비·페이지 이동·필터 초기화·비회원 제보 제
   await button(page, '닫기').click()
   await button(page, '초기화').click()
   await expect(search(page)).toHaveValue('')
+})
+test('대학별 대표 캠퍼스, 전환과 복원, 동명 캠퍼스 구분 및 출처', async ({ page }) => {
+  const school = page.getByLabel('대학교 선택')
+  const campus = page.getByLabel('캠퍼스 선택')
+  await expect(school.locator('option')).toHaveCount(8)
+  await expect(campus).toHaveValue('전주')
+  await campus.selectOption('익산')
+  await expect(page.locator('.chip.all b')).toHaveText('26')
+  await search(page).fill('익산')
+  for (const [id, main, count] of [
+    ['snu', '관악', 761],
+    ['pnu', '부산', 590],
+    ['knu', '대구', 1133],
+    ['dnue', '대구', 84],
+    ['ewha', '서울', 326],
+    ['jejunu', '아라', 330],
+    ['kangwon', '춘천', 486],
+  ]) {
+    await school.selectOption(id)
+    await expect(campus).toHaveValue(main)
+    await expect(search(page)).toHaveValue('')
+    await expect(page.locator('.chip.all b')).toHaveText(String(count))
+    if (id === 'knu') {
+      await search(page).fill('미래융합과학관 B119')
+      await expect(page.locator('article')).toHaveCount(1)
+      await page.getByLabel('조회 날짜').fill('2026-12-11')
+      await page.getByLabel('조회 시각', { exact: true }).selectOption('13:15')
+      await expect(page.locator('article')).toContainText('배정 불확실')
+      await page.getByLabel('조회 시각', { exact: true }).selectOption('13:30')
+      await expect(page.locator('article')).toContainText('15:00 수업 종료')
+    }
+  }
+  await campus.selectOption('강릉')
+  await expect(page.locator('.chip.all b')).toHaveText('244')
+  await page.reload()
+  await expect(campus).toHaveValue('강릉')
+  await button(page, '시간표 안내').click()
+  await expect(page.getByRole('dialog')).toContainText('2026.08.06')
+  await expect(page.getByRole('dialog').getByRole('link')).toHaveAttribute('href', /pstSn=2545/)
+})
+test('배정 불확실한 방의 필터·상세·관리자 표시, 75분 수업 끝 경계', async ({ page }) => {
+  await login(page, '운영자', process.env.TEST_ADMIN_PASSWORD)
+  await search(page).fill('공대 8호관 208호')
+  await expect(page.locator('article')).toContainText('14:00까지 배정 불확실')
+  await page.locator('.chip.free').click()
+  await expect(page.locator('article')).toHaveCount(0)
+  await page.locator('.chip.unknown').click()
+  await button(page, '208호').click()
+  await expect(page.getByRole('dialog')).toContainText('11:00 – 14:00 · 확인 필요')
+  await expect(button(page, '추가 일정 삭제')).toHaveCount(0)
+  await button(page, '닫기').click()
+  await page.getByLabel('대학교 선택').selectOption('ewha')
+  await search(page).fill('학505')
+  await expect(page.locator('article')).toContainText('13:45 수업 종료')
+  await expect(page.locator('article .track b[style*="width: 50%"]').first()).toBeVisible()
+  await page.getByLabel('조회 시각', { exact: true }).selectOption('13:45')
+  await expect(page.locator('article')).toContainText('14:00 다음 수업')
+  for (const width of [320, 375, 390, 405, 430, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 825 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
 })
