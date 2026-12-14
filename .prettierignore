@@ -1,0 +1,4 @@
+data/rooms.json
+package-lock.json
+dist
+.local

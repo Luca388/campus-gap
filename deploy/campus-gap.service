@@ -1,0 +1,21 @@
+[Unit]
+Description=Campus Gap
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/campus-gap/app
+Environment=HOST=127.0.0.1 PORT=4173 DB_PATH=/home/ubuntu/campus-gap/data/campus.sqlite
+EnvironmentFile=-/home/ubuntu/campus-gap/data/app.env
+ExecStart=/home/ubuntu/campus-gap/runtime/bin/node server/index.js
+Restart=on-failure
+RestartSec=3
+UMask=0077
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/ubuntu/campus-gap/data
+InaccessiblePaths=-/home/ubuntu/.ssh
+[Install]
+WantedBy=multi-user.target
