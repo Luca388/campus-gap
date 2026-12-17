@@ -1,4 +1,4 @@
-# JCloud 배포와 제출 점검
+# JCloud 배포
 
 로컬 검증과 실제 JCloud 배포는 별도 단계입니다. 이 문서에는 계정, 비밀키, 서버 주소를 기록하지 않습니다.
 
@@ -28,32 +28,7 @@ curl -fsS --get --data-urlencode 'campus=전주' http://127.0.0.1:4173/api/rooms
 
 ### Node 직접 실행
 
-Node.js 24와 npm을 설치한 서버에서는 README의 npm ci, npm run build, npm start 순서를 사용합니다. 프로젝트 경로를 작업 디렉터리로 지정하고 서비스 관리자로 Node 프로세스를 유지합니다. 예를 들어 프로젝트를 /srv/campus-gap에 두고 전용 OS 사용자 campus-gap이 데이터 디렉터리에 쓸 수 있으면 아래 설정을 사용할 수 있습니다. Node 실행 경로는 서버에서 command -v node로 확인합니다.
-
-```ini
-[Unit]
-Description=Campus Gap
-After=network.target
-
-[Service]
-Type=simple
-User=campus-gap
-WorkingDirectory=/srv/campus-gap
-ExecStart=/usr/bin/node --env-file-if-exists=.env server/index.js
-Restart=on-failure
-UMask=0077
-
-[Install]
-WantedBy=multi-user.target
-```
-
-## 제출 전 직접 확인할 항목
-
-- 외부 컴퓨터에서 접속해 학생 로그인, 즐겨찾기, 제보를 확인합니다. 별도 관리자 세션에서 승인 후 학생 화면까지 반영되는지 확인합니다.
-- 프로세스를 재시작한 뒤에도 데이터가 남는지 확인하고 채점 기간 중 서버를 유지합니다.
-- 실제 개인별 구현과 검증 내역, 배포 주소와 외부 확인 결과를 보고서에 반영합니다. 제출하는 PDF와 docs/report.pdf를 동일하게 유지합니다.
-- 시연 영상은 본인이 이해한 코드와 DB 흐름을 설명합니다. 2인 팀이면 각자 맡은 부분을 설명하고 둘 다 제출합니다.
-- 저장소에 교수님 읽기 권한을 부여하고 영상 링크 열람을 확인합니다. LMS에 이름·학번·팀원, 저장소 URL, 최종 커밋 SHA, JCloud 주소와 역할별 계정, 시연 순서 및 영상 링크를 작성하고 PDF를 첨부합니다. SHA는 최종 푸시 후 git rev-parse HEAD로 확인합니다.
+Node.js 24와 npm을 설치한 서버에서는 README의 npm ci, npm run build, npm start 순서를 사용합니다. 프로젝트 경로를 작업 디렉터리로 지정하고 서비스 관리자로 Node 프로세스를 유지합니다. systemd 설정은 [campus-gap.service](../deploy/campus-gap.service)의 사용자와 경로를 서버에 맞게 바꿔 사용합니다.
 
 ## 이 프로젝트의 배포 검증 기록
 
@@ -65,6 +40,7 @@ WantedBy=multi-user.target
 4. CLI 명령은 app 디렉터리에서 실행합니다. PATH에 전용 runtime/bin을 추가하고 DB_PATH를 systemd와 같은 파일로 지정해야 합니다. 예를 들어 `export DB_PATH="$HOME/campus-gap/data/campus.sqlite"`입니다. 계정을 새로 만들 필요가 있을 때만 npm run demo를 실행합니다.
 5. 최초 배포 때 일회용 학생 계정으로 가입과 로그인, 즐겨찾기 유지, 제보 접수를 확인했습니다. 관리자가 검증용 제보를 반려했고 재시작 후에도 학생 화면에서 반려 상태를 확인했습니다. 승인·대체·만료는 별도 DB에서 시험했습니다.
 6. 대학을 확대한 뒤 외부 HTTP 주소에서 8개 대학 24개 캠퍼스의 5,279실, 45,829구간을 읽어 배포 파일과 대조했습니다. 전북대 공대 8호관 208호와 강원대 강릉 C2 307호에서 ‘확인 필요’를 확인했습니다. 학생·관리자 계정은 SSH 터널에서 로그인, 제보 목록 조회, 로그아웃을 검증했습니다.
+7. 12월 17일에는 배포 주소에서 학생의 ‘잠김’ 제보 접수, 중복 제보 거절(409), 관리자 승인 후 ‘이용 제한’ 표시를 차례로 확인했습니다.
 
 ## 기존 DB를 보존하는 시간표 교체
 

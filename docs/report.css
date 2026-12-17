@@ -150,20 +150,10 @@ code {
     monospace;
   letter-spacing: -0.03em;
 }
-.note {
-  background: #eef8f5;
-  padding: 14px 18px;
-  border-left: 4px solid #099378;
-  margin-top: 20px;
-}
 .split {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
-}
-.number {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 svg {
   width: 100%;
@@ -197,23 +187,6 @@ svg .title {
   font-size: 15px;
   font-weight: 650;
 }
-.stats {
-  display: flex;
-  margin: 17px 0 18px;
-  justify-content: space-between;
-  gap: 10px;
-}
-.stats span {
-  flex: 1;
-  border-top: 2px solid #1b8472;
-  padding-top: 8px;
-  font-size: 14px;
-  color: #53706e;
-}
-.stats b {
-  display: block;
-  font-size: 24px;
-}
 .compact td,
 .compact th {
   padding: 6px 10px;
@@ -230,42 +203,38 @@ svg .title {
   border: 0;
   border-radius: 0;
 }
-section:nth-child(3) svg { width: 89%; }
-section:nth-child(4) svg { width: 95%; }
-section:nth-child(4) .crop {height:230px}
 .split figure {margin-bottom:0}
 .split figure { min-width: 0; }
-
-.evidence {
-  display: grid;
-  grid-template-columns: 228px 1fr;
-  align-items: center;
-  gap: 28px;
+ul {
+  margin: 4px 0 12px;
+  padding-left: 19px;
 }
-.evidence figure {
-  margin: 4px 0;
+li {
+  margin-bottom: 4px;
 }
-.evidence h3 {
+h3.first {
   margin-top: 0;
 }
-h3 small {
-  color: #53706e;
-  font-weight: 500;
-  display: inline;
+h2.five {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid #d2e3e0;
+  margin-bottom: 6px;
 }
-.checks {
-  table-layout: fixed;
-  font-size: 13px;
-  line-height: 1.36;
+.erd svg {
+  width: 82%;
 }
-.checks td, .checks th {
-  padding: 5px 8px;
+.home img {
+  height: 330px;
+  object-fit: cover;
+  object-position: top;
 }
-.checks th:first-child {width: 21%;}
-.checks th:nth-child(2) {width: 27%;}
-.checks th:nth-child(3) {width: 25%;}
-.checks th:nth-child(4) {width: 27%;}
-
-section:nth-child(3) .compact td {padding-block: 5px;}
-section:nth-child(7) .checks td {padding-block: 6px;}
-section:nth-child(8) .checks td {padding-block: 4px;}
+.scope h3 {
+  margin-top: 8px;
+}
+.state svg {
+  width: 95%;
+}
+.shot {
+  height: 190px;
+}

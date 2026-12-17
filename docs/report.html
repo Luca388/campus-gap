@@ -8,47 +8,26 @@
 </head>
 <body>
 <section>
-<header><strong>공강찾기</strong><span>2026년 2학기　 /　 웹서비스설계</span></header>
+<header><strong>공강찾기</strong><span>01　서비스 소개와 범위</span></header>
 <h1>다음 수업 전까지<br>어느 강의실이 비어 있을까?</h1>
-<p class="lead">공강찾기에서 건물과 시간을 고르면 그 시간에 수업이 없는 강의실이 나온다. 시간표만으로는 문이 잠겼는지, 누가 강의실을 쓰고 있는지 알기 어렵다. 학생이 현장 상황을 제보하면 관리자가 검토한다.</p>
-<figure>
-<img src="home.png" alt="전북대학교 전주 캠퍼스의 공강 찾기 첫 화면">
-<figcaption>그림 1. 시연 시각은 12월 14일 13시 15분으로 고정했다. 대학을 고르면 대표 캠퍼스가 먼저 열린다. 전북대 전주캠퍼스 606실을 조회했다. 초록색은 공강, 회색은 수업, 노란색은 확인이 필요한 시간이다.</figcaption>
-</figure>
-<h3>언제 쓰는가</h3>
-<p>전북대 공대 5호관에서 45분간 과제를 하려는 학생이 312호를 조회한다. 월요일 13시 15분부터 14시까지 수업이 없다. 학생은 이 강의실을 저장해 두고 도착했을 때 문이 잠겨 있다면 바로 제보할 수 있다.</p>
-<div class="note"><b>표시 범위</b>　공강은 수집한 시간표에서 수업과 불확실한 배정이 모두 없는 시간이다. 실제로 강의실 문이 열려 있는지 감지하거나 강의실 사용을 허가하는 기능은 없다. 예약·출입 통제와 학교 포털 인증도 제공하지 않는다.</div>
-<footer><span>Campus Gap　 /　 서비스 소개와 범위</span><b>01　 /　 08</b></footer>
+<p class="lead">공강찾기는 학생이 빈 강의실을 찾고 현장 상황을 제보하면, 관리자가 검토해 다른 학생에게 알려 주는 웹서비스다. 시간표만으로는 문이 잠겼는지, 누가 강의실을 쓰고 있는지 알기 어렵다.</p>
+<figure class="home"><img src="home.png" alt="전북대학교 전주 캠퍼스의 공강 찾기 첫 화면">
+<figcaption>그림 1. 전북대 전주캠퍼스를 12월 14일 13시 15분 기준으로 조회한 화면. 초록색은 공강, 회색은 수업, 노란색은 배정을 확인해야 하는 시간이다.</figcaption></figure>
+<h3>사용자와 해결할 문제</h3>
+<p>학생은 공강 시간에 쓸 강의실을 찾는다. 예를 들어 월요일 13시 15분에 공대 5호관 312호를 조회하면 14시까지 수업이 없다. 찾아갔는데 문이 잠겨 있으면 그 자리에서 제보한다.</p>
+<p>관리자는 제보를 검토해 승인하거나 반려한다. 시간표에 빠진 수업이 있으면 직접 추가한다. 이 보고서에서 공강은 수집한 시간표에 수업도, 불확실한 배정도 없는 시간을 뜻한다.</p>
+<div class="split scope">
+<div><h3>구현한 기능</h3><ul><li>8개 대학 24개 캠퍼스, 강의실 5,279곳의 공강 검색</li><li>회원가입·로그인과 즐겨찾기</li><li>현장 제보 접수·수정·취소</li><li>관리자의 제보 승인·반려, 주간 수업 추가·삭제</li></ul></div>
+<div><h3>구현하지 않은 기능</h3><ul><li>강의실 예약과 출입 통제</li><li>문 열림이나 실제 점유 감지</li><li>학교 포털 계정 연동</li><li>다음 학기 시간표로 자동 전환</li></ul></div>
+</div>
+<footer><span>01　서비스 소개와 범위</span><b>01　 /　 06</b></footer>
 </section>
 <section>
-<header><strong>공강찾기</strong><span>데이터 수집과 해석</span></header>
-<h2>대학마다 다른 교시를 분 단위로 맞췄다</h2>
-<p class="lead">전북대는 한 교시를 A와 B로 나누고 이화여대는 한 교시가 75분이다. 자정부터 몇 분이 지났는지로 시작과 종료 시각을 기록했다. 배정이 모호하면 ‘확인 필요’로 표시했다.</p>
-<div class="stats"><span><b>8개 대학</b>24개 캠퍼스</span><span><b>5,279실</b>강의실 번호가 있는 공간</span><span><b>45,829구간</b>확인 필요 1,745구간 포함</span></div>
-<table class="compact"><thead><tr><th>대학별 시간표</th><th>캠퍼스 (첫 항목이 기본)</th><th class="number">강의실</th><th class="number">주간 구간</th><th class="number">확인 필요</th></tr></thead>
-<tbody><tr><td><a href="https://jump.jbnu.ac.kr/link?div=sucrPlan">전북대</a></td><td>전주 · 익산 · 남원 · 고창 · 새만금</td><td class="number">647</td><td class="number">4,137</td><td class="number">285</td></tr>
-<tr><td><a href="https://sugang.snu.ac.kr/">서울대</a></td><td>관악 · 연건 · 평창</td><td class="number">787</td><td class="number">7,257</td><td class="number">384</td></tr>
-<tr><td><a href="https://onestop.pusan.ac.kr/page?menuCD=000000000000335">부산대</a></td><td>부산 · 밀양 · 양산</td><td class="number">685</td><td class="number">5,676</td><td class="number">49</td></tr>
-<tr><td><a href="https://www.knu.ac.kr/wbbs/wbbs/bbs/btin/stdViewBtin.action?btin.bltn_no=11784076323640&amp;btin.inpt_nbr=2018750&amp;menu_idx=42">경북대</a></td><td>대구 · 상주 · 동인동 · 칠곡</td><td class="number">1,366</td><td class="number">5,502</td><td class="number">167</td></tr>
-<tr><td><a href="https://www.kangwon.ac.kr/ko/bbs/720/detail.do?pageIndex=125&amp;pageItm=10&amp;pstSn=2536&amp;searchGbn=0&amp;searchOrderSort=0">강원대</a></td><td>춘천 · 삼척 · 도계 · 강릉 · 원주</td><td class="number">1,041</td><td class="number">14,411</td><td class="number">702</td></tr>
-<tr><td><a href="https://cms.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?category=321&amp;act=view&amp;seq=278363">제주대</a></td><td>아라 · 사라</td><td class="number">343</td><td class="number">5,424</td><td class="number">158</td></tr>
-<tr><td><a href="https://www.ewha.ac.kr/ewha/bachelor/timetable.do">이화여대</a></td><td>서울</td><td class="number">326</td><td class="number">3,042</td><td class="number">0</td></tr>
-<tr><td><a href="https://dnue.ac.kr/kor/CMS/Board/Board.do?board_seq=18603&amp;mCode=MN226&amp;mgr_seq=30&amp;mode=view">대구교대</a></td><td>대구</td><td class="number">84</td><td class="number">380</td><td class="number">0</td></tr>
-</tbody></table>
-<h3>수강편람 대신 개설강좌 엑셀을 쓴 이유</h3>
-<p>7월 전북대 수강편람은 줄바꿈 때문에 호실 번호가 다음 행으로 넘어갔다. 12월 14일에는 강의실과 시간을 따로 기록한 엑셀을 받았다. 공대 5호관 312호의 월요일 첫 수업도 9시에서 11시로 바뀌어 이 자료를 채택했다.</p>
-<p>전북대 학부전공·교양·교직·군사학·일반선택·대학원 자료 5,020행을 읽었다. 학부에서 확인한 강의실과 겹치는 대학원 수업 462행을 반영했다. 호실이 불명확한 자료와 일부 병원·연구시설 등은 제외했다.</p>
-<h3>시작 시각은 포함하고 종료 시각은 제외한다</h3>
-<p>같은 방의 연속 교시는 배정 상태가 같을 때만 합쳤다. 전북대 공대 8호관 208호는 월요일 9~11시에 수업이 있다. 11~14시에는 같은 강좌에 여러 호실이 적혀 있다. 이 세 시간은 공강에서 제외하고 수업과도 구분했다. 확정 수업이 겹치는 부분은 수업으로 표시했다.</p>
-<div class="note"><b>자료의 한계</b>　공개 원본의 기준일은 7월 15일부터 12월 14일까지다. 학부 자료만 제공하는 학교에서는 대학원 수업이 빠질 수 있다. 시간표가 바뀌거나 시험·보강·대관이 있으면 현장 상황과 다를 수 있다.</div>
-<footer><span>Campus Gap　 /　 데이터와 설계 결정</span><b>02　 /　 08</b></footer>
-</section>
-<section>
-<header><strong>공강찾기</strong><span>구조와 인터페이스</span></header>
-<h2>강의실을 기준으로 일정과 제보를 연결한다</h2>
-<p>Express 서버는 학교와 캠퍼스를 함께 조회해 경북대 대구와 대구교대 대구를 구분한다. React 화면은 주간 일정으로 공강 길이를 계산한다. 제보 시각과 권한은 서버가 확인한다.</p>
-<h3>데이터 관계도</h3>
-<svg viewBox="0 0 672 310" aria-label="ERD. 사용자와 강의실을 즐겨찾기와 제보로 연결하며 각 제보는 여러 처리 이력을 가진다">
+<header><strong>공강찾기</strong><span>02　설계</span></header>
+<h2>강의실을 기준으로 시간표와 제보를 연결했다</h2>
+<p>React 화면이 Express API를 호출하고 서버는 SQLite에 데이터를 저장한다. 권한과 업무 규칙, 제보 시각은 모두 서버가 확인한다.</p>
+<h3>ERD</h3>
+<div class="erd"><svg viewBox="0 0 672 310" aria-label="ERD. 사용자와 강의실을 즐겨찾기와 제보로 연결하며 각 제보는 여러 처리 이력을 가진다">
 <g class="edge"><path d="M169 40H242 M430 40H503 M84 77V112H242 M588 77V112H430 M84 112V216 M588 112V216 M337 181V216 M84 152H198V268H242"/></g>
 <g font-size="14"><text x="185" y="32">1 : N</text><text x="450" y="32">N : 1</text><text x="181" y="104">1 : N</text><text x="452" y="104">N : 1</text><text x="96" y="182">1 : N</text><text x="598" y="182">1 : N</text><text x="348" y="205">1 : N</text><text x="204" y="258">1 : N</text></g>
 <g class="box"><rect x="1" y="3" width="168" height="74" rx="9"/><rect x="242" y="3" width="188" height="63" rx="9"/><rect x="503" y="3" width="168" height="74" rx="9"/>
@@ -62,28 +41,29 @@
 <text class="name" x="85" y="241">sessions</text><text x="85" y="264">token PK · user FK</text><text x="85" y="284">expires</text>
 <text class="name" x="336" y="241">events</text><text x="336" y="264">id PK · report FK · actor FK</text><text x="336" y="284">action · time</text>
 <text class="name" x="587" y="237">slots</text><text x="587" y="257">id PK · room FK · day</text><text x="587" y="276">start · end · source</text><text x="587" y="295">uncertain</text>
-</g></svg>
-<small>PK는 기본 키, FK는 외래 키다. 만료는 시스템이 처리하므로 이력의 actor는 비어 있을 수 있다.</small>
+</g></svg></div>
+<small>PK는 기본 키, FK는 외래 키다.</small>
+<p>제보를 취소해도 행을 지우지 않고 상태만 ‘취소’로 바꾼다. events가 제보마다 누가 언제 처리했는지 기록하므로, 제보를 지우면 이력을 확인할 수 없다. 즐겨찾기와 관리자가 추가한 수업은 실제로 삭제한다.</p>
 <h3>주요 API</h3>
-<table class="compact"><thead><tr><th>메서드와 경로　 /api 기준</th><th>동작과 조건</th></tr></thead><tbody>
-<tr><td><code>POST /register, /login, /logout</code></td><td>학생 등록, 인증, 서버 세션 폐기</td></tr>
-<tr><td><code>GET /schools</code></td><td>학교·캠퍼스, 학기, 기준일과 출처 조회</td></tr>
-<tr><td><code>GET /rooms?school=jbnu&amp;campus=전주</code></td><td>배정 구간과 승인 상태, 본인 즐겨찾기 조회</td></tr>
-<tr><td><code>PUT /rooms/:id/favorite</code></td><td>로그인 사용자가 저장 여부 지정</td></tr>
+<table class="compact"><thead><tr><th style="width:43%">메서드와 경로　 /api 기준</th><th>역할과 조건</th></tr></thead><tbody>
+<tr><td><code>POST /register, /login, /logout</code></td><td>회원가입, 로그인, 세션 폐기</td></tr>
+<tr><td><code>GET /rooms?school=jbnu&amp;campus=전주</code></td><td>시간표와 승인된 제보, 본인 즐겨찾기 조회</td></tr>
+<tr><td><code>PUT /rooms/:id/favorite</code></td><td>로그인 사용자의 즐겨찾기 저장·해제</td></tr>
 <tr><td><code>POST /rooms/:id/reports</code></td><td>로그인 사용자의 현장 제보 접수</td></tr>
-<tr><td><code>GET /reports</code></td><td>내 제보 조회, 관리자만 review=1 가능</td></tr>
-<tr><td><code>PATCH, DELETE /reports/:id</code></td><td>본인의 대기 건 수정 또는 취소</td></tr>
-<tr><td><code>POST /reports/:id/review</code></td><td>관리자가 타인의 대기 건 승인 또는 반려</td></tr>
-<tr><td><code>POST /rooms/:id/slots</code></td><td>관리자가 충돌 없는 주간 수업 일괄 등록</td></tr>
-<tr><td><code>DELETE /slots/:id</code></td><td>관리자가 직접 추가한 구간 삭제</td></tr>
+<tr><td><code>GET /reports</code></td><td>내 제보 조회. 전체 대기 목록은 관리자만 조회</td></tr>
+<tr><td><code>PATCH, DELETE /reports/:id</code></td><td>본인의 대기 중인 제보 수정·취소</td></tr>
+<tr><td><code>POST /reports/:id/review</code></td><td>관리자의 승인·반려</td></tr>
+<tr><td><code>POST /rooms/:id/slots</code></td><td>관리자의 주간 수업 일괄 추가</td></tr>
+<tr><td><code>DELETE /slots/:id</code></td><td>관리자가 직접 추가한 수업 삭제</td></tr>
 </tbody></table>
-<footer><span>Campus Gap　 /　 데이터 모델과 API</span><b>03　 /　 08</b></footer>
+<footer><span>02　설계　·　데이터와 API</span><b>02　 /　 06</b></footer>
 </section>
 <section>
-<header><strong>공강찾기</strong><span>업무 규칙과 데이터 일관성</span></header>
-<h2>제보는 접수 후 한 시간 동안 유효하다</h2>
-<p>현장 제보는 검토 대기 상태로 접수된다. 유효 시간은 최초 접수 시각부터 60분이다. 관리자가 같은 강의실의 새 제보를 승인하면 이전에 승인한 제보는 대체 상태로 바뀐다.</p>
-<svg viewBox="0 0 670 208" aria-label="제보 상태전이도">
+<header><strong>공강찾기</strong><span>02　설계</span></header>
+<h2>제보는 관리자가 승인해야 공개된다</h2>
+<p>학생이 제보하면 ‘검토 대기’로 저장된다. 관리자가 승인한 뒤에야 다른 학생에게 강의실 상태가 보인다. 유효 시간은 처음 접수한 시각부터 60분이며 내용을 수정해도 늘어나지 않는다.</p>
+<h3>상태전이도</h3>
+<div class="state"><svg viewBox="0 0 670 208" aria-label="제보 상태전이도">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#7aa49c"/></marker></defs>
 <g class="edge" marker-end="url(#arrow)">
 <path d="M97 55H176"/><path d="M299 55H409"/><path d="M519 55H568"/>
@@ -98,120 +78,83 @@
 <text x="355" y="45">관리자 승인</text><text class="name" x="464" y="60">승인</text><text x="546" y="21">새 제보 승인</text><text class="title" x="617" y="60">대체</text>
 <text x="188" y="126">본인 취소</text><text class="title" x="106" y="168">취소</text><text x="299" y="148">관리자</text>
 <text class="title" x="391" y="168">반려</text><text x="552" y="106">접수 후 60분</text><text class="title" x="613" y="168">만료</text>
-</g></svg>
-<h3>서버가 거절하는 경우</h3>
-<p>로그인하지 않고 요청하면 401을 반환한다. 다른 사람의 제보를 수정·취소하거나 학생이 승인을 시도하면 403을 반환한다. 이미 처리된 제보를 바꾸려 하거나 변경 전 버전으로 요청하면 409로 거절한다. 관리자가 자신의 제보를 승인하는 것도 막았다. 수업이나 불확실한 배정이 있으면 ‘비어 있음’ 제보의 접수와 승인을 모두 막는다.</p>
-<h3>경합과 중간 실패</h3>
-<p>SQLite의 조건부 고유 인덱스로 사용자·강의실별 대기 건과 강의실별 승인 건을 각각 한 건으로 제한했다. 승인할 때는 BEGIN IMMEDIATE로 쓰기 트랜잭션을 연다. 이 안에서 이전 제보를 대체하고 새 제보를 승인한 뒤 처리 이력을 저장한다. 하나라도 실패하면 전부 되돌린다.</p>
-<div class="split">
-<figure><div class="crop"><img style="height:124%;object-fit:cover;object-position:center;margin-top:-8.5%" src="images/detail.png" alt="주간 시간표 상세 화면"></div><figcaption>그림 2. 312호의 월요일 첫 수업은 11~13시다. 조회 시각에는 공강이며 다음 수업은 14시다.</figcaption></figure>
-<figure><div class="crop"><img style="height:124%;object-fit:cover;object-position:center;margin-top:-8.5%" src="images/duplicate.png" alt="중복 제보 오류 안내"></div><figcaption>그림 3. 학생이 같은 방에 중복 제보하면 내 제보에서 기존 기록을 수정하도록 안내한다.</figcaption></figure>
-</div>
-<footer><span>Campus Gap　 /　 상태전이도와 처리 규칙</span><b>04　 /　 08</b></footer>
+</g></svg></div>
+<h3>상태 변경의 주체와 조건</h3>
+<table class="compact"><thead><tr><th style="width:17%">상태 변경</th><th style="width:23%">실행 주체</th><th>허용 조건</th></tr></thead><tbody>
+<tr><td>접수</td><td>로그인 사용자</td><td>같은 방에 본인의 대기 중인 제보가 없음. ‘비어 있음’은 학기 중이고 수업이나 불확실한 배정이 없을 때만 가능</td></tr>
+<tr><td>수정·취소</td><td>제보한 본인</td><td>검토 대기 상태이며 만료 전. 화면에서 본 버전과 저장된 버전이 같음</td></tr>
+<tr><td>승인</td><td>본인 제보를 제외한 관리자</td><td>수정·취소와 같은 조건. 이미 승인된 제보보다 나중에 접수됨. ‘비어 있음’은 접수할 때의 조건을 다시 검사</td></tr>
+<tr><td>반려</td><td>본인 제보를 제외한 관리자</td><td>수정·취소와 같은 조건</td></tr>
+<tr><td>대체</td><td>서버</td><td>같은 강의실의 새 제보가 승인됨</td></tr>
+<tr><td>만료</td><td>서버</td><td>대기 또는 승인 상태로 접수 후 60분이 지남</td></tr>
+</tbody></table>
+<p>취소·반려·대체·만료된 제보는 더 이상 바꿀 수 없다.</p>
+<h3>서버가 거절하는 방식</h3>
+<p>로그인하지 않은 요청은 401, 권한이 없는 요청은 403, 잘못된 입력은 400으로 거절한다. 중복 제보, 이미 처리된 제보, 오래된 버전처럼 상태가 맞지 않는 요청은 409로 거절한다. 응답에는 거절한 이유를 담고 화면에 그대로 보여 준다.</p>
+<footer><span>02　설계　·　상태와 규칙</span><b>03　 /　 06</b></footer>
 </section>
 <section>
-<header><strong>공강찾기</strong><span>검증 결과</span></header>
+<header><strong>공강찾기</strong><span>03　구현과 설계 결정</span></header>
+<h2>설계에서 선택한 방법과 이유</h2>
+<h3>관리자 승인과 60분 만료</h3>
+<p>제보 한 건만으로 강의실이 ‘이용 제한’으로 표시되면 허위 제보에 취약하다. 그래서 관리자가 확인한 제보만 공개한다. 문이 잠겼거나 누가 쓰고 있는 상황은 금방 바뀌므로 유효 시간을 60분으로 제한했다.</p>
+<h3>중복 제보는 DB에서 막는다</h3>
+<p>제보하기 전에 조회해서 중복을 검사하면, 두 요청이 동시에 들어올 때 둘 다 통과할 수 있다. 대기 중인 제보는 사용자와 강의실마다 한 건, 승인된 제보는 강의실마다 한 건만 저장되도록 조건부 고유 인덱스를 만들었다.</p>
+<h3>승인은 한 트랜잭션으로 처리한다</h3>
+<p>승인할 때는 기존 승인 건을 ‘대체’로 바꾸고 새 제보를 승인하고 처리 이력을 남긴다. 이 작업을 <code>BEGIN IMMEDIATE</code> 트랜잭션 하나로 묶어 중간에 실패하면 전부 되돌린다.</p>
+<h3>SQLite와 서버 세션</h3>
+<p>SQLite는 별도 DB 서버가 필요 없고 파일 하나로 백업할 수 있어 서버 한 대로 운영하는 이 서비스에 맞다. 비밀번호는 scrypt로 해시해 저장한다. 로그인 세션은 DB에 두어 로그아웃하면 바로 폐기한다.</p>
+<h3>시간표는 분 단위로 바꾸고, 모호한 배정은 따로 표시한다</h3>
+<p>대학마다 한 교시의 길이가 다르다. 그래서 시작과 종료를 자정부터 지난 분으로 저장했다. 한 강좌에 여러 호실이 적혀 있어 어느 방을 쓰는지 알 수 없으면 ‘확인 필요’로 표시하고 공강에서 뺐다.</p>
+<h3>재사용 범위</h3>
+<p>이전 실습이나 과제 코드는 재사용하지 않았다. 화면, API, DB, 시간표 수집기를 모두 새로 만들었다.</p>
+<h3>개발 중 해결한 문제</h3>
+<p><b>줄바꿈된 호실 번호</b>　7월 전북대 수강편람은 호실 번호가 다음 행으로 넘어가 잘못 읽혔다. 강의실과 시간이 따로 적힌 개설강좌 엑셀로 원본을 바꿨다.</p>
+<p><b>둘로 나뉜 강의실</b>　경북대 자료의 ‘B119’와 ‘514,B119’를 다른 방으로 읽어 한 강의실의 시간표가 나뉘었다. B를 호실 번호의 일부로 읽게 고쳐 한 방으로 합쳤다.</p>
+<p><b>캠퍼스와 다른 수업 장소</b>　경북대 12개 행은 개설 캠퍼스와 실제 강의실 위치가 달랐다. 강의실 위치를 우선하자 중복 집계한 방 6곳이 합쳐졌다. 경북대의 두 사례는 수집기 테스트에 추가했다.</p>
+<footer><span>03　구현과 설계 결정</span><b>04　 /　 06</b></footer>
+</section>
+<section>
+<header><strong>공강찾기</strong><span>04　검증 결과</span></header>
 <h2>정상 처리와 거절 이후의 데이터를 확인했다</h2>
-<p>Node 테스트 20개, 브라우저 시나리오 6개, 수집 규칙 테스트 6개가 모두 통과했다. Node 테스트는 macOS와 JCloud의 Ubuntu에서 실행했다. 브라우저 시연에는 별도 로컬 DB를 사용하고 서버 시각을 2026년 12월 14일 13시 15분으로 고정했다. 전체 테스트 기록은 7~8쪽에 실었다.</p>
-<table class="compact"><thead><tr><th style="width:24%">준비 상태</th><th style="width:26%">수행 동작</th><th>예상 결과</th><th style="width:22%">실제 결과</th></tr></thead><tbody>
-<tr><td>비로그인 사용자</td><td>현장 제보 전송</td><td>인증 오류</td><td>401 통과</td></tr>
-<tr><td>다른 학생의 제보</td><td>수정·취소·승인 시도</td><td>기존 상태 유지</td><td>403 통과</td></tr>
-<tr><td>학생 계정 한 개</td><td>같은 방에 동시 접수</td><td>한 건만 저장</td><td>201, 409 통과</td></tr>
-<tr><td>검토 중 내용 변경</td><td>변경 전 버전으로 승인</td><td>최신 내용 유지</td><td>409 통과</td></tr>
-<tr><td>14시 수업 시작</td><td>비어 있음 승인 시도</td><td>수업 상태 유지</td><td>409 통과</td></tr>
-<tr><td>기존 승인 건 존재</td><td>새 승인 이력 저장 실패</td><td>기존 승인·새 대기 유지</td><td>500 후 DB 확인</td></tr>
-<tr><td>승인·대기 건 존재</td><td>시계 60분 이동</td><td>공개 종료·승인 불가</td><td>두 건 만료 확인</td></tr>
-<tr><td>기존 일정이 있는 방</td><td>겹친 구간 일괄 등록</td><td>앞서 추가한 행도 취소</td><td>추가 0건 확인</td></tr>
-<tr><td>저장한 즐겨찾기</td><td>시간표 갱신 후 충돌</td><td>일정과 참조 유지</td><td>방 ID 유지 확인</td></tr>
+<p>Node 테스트 20개, 브라우저 테스트 6개, 수집기 테스트 6개가 모두 통과했다. 아래 표는 그중 핵심 업무 규칙을 검증한 결과다. Node API 테스트마다 별도 DB를 만들고 거절된 뒤의 데이터도 확인했다.</p>
+<table class="compact tests"><thead><tr><th style="width:25%">준비 상태</th><th style="width:28%">수행 동작</th><th style="width:25%">예상 결과</th><th>실제 결과</th></tr></thead><tbody>
+<tr><td>학생의 검토 대기 제보</td><td>관리자가 승인</td><td>다른 학생에게 공개</td><td>200, 잠김 표시</td></tr>
+<tr><td>로그인하지 않음</td><td>현장 제보 전송</td><td>거절</td><td>401</td></tr>
+<tr><td>다른 학생의 제보</td><td>수정·취소·승인 시도</td><td>거절, 기존 상태 유지</td><td>403</td></tr>
+<tr><td>관리자가 낸 제보</td><td>본인이 승인</td><td>거절</td><td>403</td></tr>
+<tr><td>로그인한 학생</td><td>잘못된 상태값, 161자 설명</td><td>거절</td><td>400</td></tr>
+<tr><td>학생 한 명</td><td>같은 방에 동시에 두 번 제보</td><td>한 건만 저장</td><td>201, 409</td></tr>
+<tr><td>검토 중 학생이 내용 수정</td><td>수정 전 버전으로 승인</td><td>거절, 수정한 내용 유지</td><td>409</td></tr>
+<tr><td>취소한 제보</td><td>관리자가 승인</td><td>거절, 취소 상태 유지</td><td>409</td></tr>
+<tr><td>14시에 수업이 시작되는 방</td><td>수업 중 ‘비어 있음’ 승인</td><td>거절</td><td>409</td></tr>
+<tr><td>기존 승인 건과 새 대기 건</td><td>이력 저장을 일부러 실패시킴</td><td>두 제보 모두 이전 상태 유지</td><td>500, DB에서 유지 확인</td></tr>
+<tr><td>대기 중인 제보</td><td>60분 경과 후 승인</td><td>만료, 승인 거절</td><td>만료, 409</td></tr>
+<tr><td>수업이 있는 방</td><td>겹치는 수업을 묶어서 추가</td><td>한 건도 저장하지 않음</td><td>409, 추가 0건</td></tr>
 </tbody></table>
+<h3>화면에서 확인한 내용</h3>
+<p>로컬에서 서버 시각을 12월 14일 13시 15분으로 고정하고 학생과 관리자 화면을 차례로 확인했다.</p>
 <div class="split">
-<figure><div class="crop" style="height:173px"><img style="width:141%;margin-left:-20%;margin-top:-10%" src="images/admin.png" alt="관리자 승인 화면"></div><figcaption>그림 4. 별도 관리자 세션에서 학생의 잠김 제보를 확인한 뒤 승인했다.</figcaption></figure>
-<figure><div class="crop" style="height:173px"><img src="images/approved.png" style="width:1024px;margin-top:-412px;margin-left:-36px" alt="승인 후 이용 제한 상태"></div><figcaption>그림 5. 312호의 정규 수업 구간은 그대로 두고 제보가 유효한 동안 이용 제한을 표시했다.</figcaption></figure>
+<figure><div class="crop shot"><img src="images/duplicate.png" style="width:802px;margin-left:-238px;margin-top:-252px" alt="중복 제보 오류 안내"></div><figcaption>그림 2. 같은 방에 다시 제보하자 거절 이유가 표시됐다.</figcaption></figure>
+<figure><div class="crop shot"><img src="images/approved.png" style="width:1024px;margin-top:-412px;margin-left:-36px" alt="승인 후 이용 제한 상태"></div><figcaption>그림 3. 잠김 제보를 승인하자 312호가 ‘이용 제한’으로 바뀌었다. 수업 시간표는 그대로다.</figcaption></figure>
 </div>
-<h3>실패 후 수정한 사례</h3>
-<p>경북대 12개 행에서 개설 캠퍼스와 수업 위치가 달랐다. 강의실 위치를 우선하자 중복 집계한 방 6곳이 합쳐졌다. 또 ‘B119’와 ‘514,B119’에서 B를 같은 호실 기호로 읽도록 고쳐 두 방에 나뉘어 있던 일정을 한 방으로 합쳤다. 제주대 블렌디드 수업의 1.5S는 1교시로 읽지 않도록 고쳤다. 세 사례 모두 수집기 테스트에 추가했다.</p>
-<footer><span>Campus Gap　 /　 자동화와 화면 확인</span><b>05　 /　 08</b></footer>
+<footer><span>04　검증 결과　·　테스트와 화면</span><b>05　 /　 06</b></footer>
 </section>
 <section>
-<header><strong>공강찾기</strong><span>배포·검증 범위와 출처</span></header>
-<h2>JCloud에서 학생과 관리자 흐름을 검증했다</h2>
-<p>2026년 12월 14일 JCloud의 Ubuntu 24.04에서 Node.js 24.24.0으로 테스트와 빌드를 마친 뒤 systemd로 실행했다. DB를 백업하고 사본에서 시간표를 교체했다. 기존 강의실 731곳의 ID와 회원·즐겨찾기·제보·이력을 대조한 다음 배포했다.</p>
-<div class="evidence">
-<figure><img src="images/public.png" alt="강릉 C2 307호의 15시 확인 필요 구간"><figcaption>그림 6. 배포된 강원대 강릉캠퍼스 C2 307호의 월요일 시간표.</figcaption></figure>
-<div><h3>배포 후 외부에서 확인한 결과</h3>
-<p>공개 주소에서 24개 캠퍼스의 시간표를 읽어 배포 파일과 대조했다. 45,829구간의 시각과 배정 상태가 일치했다. 학생과 관리자 계정은 SSH 터널에서 각각 로그인과 제보 조회, 로그아웃을 확인했다.</p>
-<p>그림 6에서 수업은 14시 45분에 끝나고 15시부터는 배정이 불확실하다. 따라서 14시 45분에 조회하면 공강은 15분이다. 30분 이상 비는 방을 찾으면 이 강의실은 빠진다.</p></div>
-</div>
-<h3>운영 한계</h3>
-<p>현재 주소는 HTTP를 사용한다. 시연용 계정만 사용하며 실제 운영 전에는 HTTPS를 적용해야 한다. 대규모 동시 접속은 시험하지 않았다. 학기가 끝나면 공강을 표시하지 않는다. 다음 학기는 새 자료를 검토하고 학교별 기간과 수집 조건을 바꿔야 한다.</p>
-<h3>개인 기여와 AI 활용</h3>
-<p>개인 과제로 진행했다. 나는 전북대를 먼저 지원하고 다른 대학의 자료도 수집하자고 제안했다. 대학을 고른 뒤 캠퍼스를 바꾸는 방식과 ‘확인 필요’ 표시를 선택했고 GitHub 저장소와 JCloud 환경을 준비했다.</p>
-<p>OpenAI Codex가 화면·API·수집기·테스트를 작성하고 실행 결과를 대조해 5쪽의 오류를 수정했다. 이전 과제 코드는 재사용하지 않았다. 보고서와 시연 자료 작성에도 Codex를 사용했다. 영상은 별도 DB로 실행한 브라우저를 녹화하고 macOS Yuna 음성으로 해설했다.</p>
-<h3>자료 출처</h3>
-<p><a href="https://jump.jbnu.ac.kr/link?div=sucrPlan">전북대 개설강좌</a>　·　<a href="https://www.jbnu.ac.kr/web/Board/215187/detailView.do?menu=2532">전북대 수강편람</a>　·　<a href="https://csai.jbnu.ac.kr/bbs/csai/4929/353347/download.do#page=12">교시 기준 12쪽</a>　·　<a href="https://dnue.ac.kr/kor/CMS/Board/Board.do?board_seq=18603&amp;mCode=MN226&amp;mgr_seq=30&amp;mode=view">대구교대 확정 시간표</a><br>
-<a href="https://www.kangwon.ac.kr/ko/bbs/720/detail.do?pageIndex=81&amp;pageItm=10&amp;pstSn=2534&amp;searchGbn=0&amp;searchOrderSort=0">강원대 삼척·도계</a>　·　<a href="https://www.kangwon.ac.kr/ko/bbs/720/detail.do?pageIndex=39&amp;pageItm=10&amp;pstSn=2545&amp;searchGbn=0&amp;searchOrderSort=0">강원대 강릉·원주</a>　·　<a href="https://www.knu.ac.kr/wbbs/wbbs/contents/curriculum2/syllabus/index_time.html">경북대 교시표</a>　·　<a href="https://www.kangwon.ac.kr/ko/conts/465/web.do">강원대 교시표</a><br>
-<a href="https://github.com/orioncactus/pretendard">Pretendard</a> 글꼴과 <a href="https://lucide.dev/">Lucide</a> 아이콘을 사용했다. 캠퍼스 그림과 로고는 프로젝트용 SVG로 제작했다.</p>
-<footer><span>Campus Gap　 /　 운영과 자료 활용</span><b>06　 /　 08</b></footer>
-</section>
-
-
-<section>
-<header><strong>공강찾기</strong><span>부록　 /　 테스트 기록 1</span></header>
-<h2>서버와 공강 계산을 검증한 20가지 사례</h2>
-<p>임시 DB에서 요청 전후의 값을 대조했다. 수업 시각은 대학별 엑셀 표본으로 확인했다.</p>
-<h3>API와 SQLite　<small>tests/api.test.js · 13개</small></h3>
-<table class="compact checks"><thead><tr><th>준비 상태</th><th>수행 동작</th><th>예상 결과</th><th>실제 결과</th></tr></thead><tbody>
-<tr><td>가입 전, 세션 만료 후</td><td>관리자 가입 요청, 만료 조회</td><td>학생 권한 고정, 세션 해제</td><td>학생으로 등록, 만료 후 비회원</td></tr>
-<tr><td>학교 8곳, 두 계정</td><td>조회, 두 번 저장 후 해제</td><td>소속 구분, 본인만 조회</td><td>24곳 일치, 저장 1건 후 0건</td></tr>
-<tr><td>같은 방과 두 학생</td><td>동시 접수·타인 수정·취소</td><td>중복·타인 변경 거절</td><td>201·409, 타인 403, 취소 기록</td></tr>
-<tr><td>승인·대기 건</td><td>새 승인, 반려, 60분 경과</td><td>대체·반려·만료 구분</td><td>기존 승인 대체, 만료 후 비공개</td></tr>
-<tr><td>14시 수업 직전</td><td>수업 중 승인, 종료 후 접수</td><td>수업 중만 차단</td><td>승인 409, 종료 후 201</td></tr>
-<tr><td>관리자가 낸 제보</td><td>자기 승인, 옛 건 재승인</td><td>두 요청 모두 거절</td><td>각각 403, 409</td></tr>
-<tr><td>공대 8호관 208·301호</td><td>불확실할 때 제보·승인</td><td>두 요청 모두 거절</td><td>접수·승인 모두 409</td></tr>
-<tr><td>기존 승인, 새 대기</td><td>승인 이력 쓰기 실패 유도</td><td>상태와 이력 모두 복구</td><td>500, 기존 승인·새 대기 유지</td></tr>
-<tr><td>관리자와 학생</td><td>중복 등록, 원본 삭제</td><td>일괄 취소, 원본 보호</td><td>추가 0건, 삭제 404</td></tr>
-<tr><td>회원 1명과 시간표</td><td>DB를 닫고 다시 열기</td><td>회원·시간표 유지</td><td>1명, 45,829구간</td></tr>
-<tr><td>즐겨찾기와 수동 일정</td><td>갱신 후 충돌 자료 반영</td><td>갱신 취소, 참조 유지</td><td>같은 방 ID, 수동 1건 유지</td></tr>
-<tr><td>이전 버전 DB</td><td>배정 열 추가 후 재시작</td><td>기존 데이터 보존</td><td>즐겨찾기·수동 일정 보존</td></tr>
-<tr><td>동명 캠퍼스 존재</td><td>학교 누락, 잘못된 상태 입력</td><td>두 갱신 모두 실패</td><td>기존 45,829구간 유지</td></tr>
-</tbody></table>
-<h3>시간 계산과 검색　<small>tests/model.test.js · 7개</small></h3>
-<table class="compact checks"><thead><tr><th>준비 상태</th><th>수행 동작</th><th>예상 결과</th><th>실제 결과</th></tr></thead><tbody>
-<tr><td>전체 강의실</td><td>중복·경계·겹침 검사</td><td>호실과 구간이 고유함</td><td>중복·겹침 0건</td></tr>
-<tr><td>신규 6개 대학 엑셀</td><td>수업 시각과 기준일 비교</td><td>원본과 동일</td><td>6개 대학 표본 일치</td></tr>
-<tr><td>12:30~13:45 불확실</td><td>시작 전·중·종료에 조회</td><td>공강 길이 1·0·15분</td><td>세 시각 모두 일치</td></tr>
-<tr><td>한국 시각 자정</td><td>요일과 학교별 종강일 비교</td><td>월요일, 종료일 구분</td><td>전북대·대구교대 구분</td></tr>
-<tr><td>전주 312호 월요일</td><td>13시와 14시, 학기 밖 조회</td><td>공강·수업·확인 필요</td><td>60분 공강, 14시 수업</td></tr>
-<tr><td>승인된 현장 제보</td><td>현재와 다른 날짜·시각 조회</td><td>현재에만 반영</td><td>시각 밖 미적용, 수업 유지</td></tr>
-<tr><td>건물명과 호실</td><td>약칭·호실 코드 검색</td><td>같은 방 검색</td><td>공대, C2-307 등 일치</td></tr>
-</tbody></table>
-<footer><span>Campus Gap　 /　 검증 기록</span><b>07　 /　 08</b></footer>
-</section>
-<section>
-<header><strong>공강찾기</strong><span>부록　 /　 테스트 기록 2</span></header>
-<h2>브라우저와 수집기에서 확인한 12가지 사례</h2>
-<h3>브라우저　<small>tests/browser.spec.js · 6개</small></h3>
-<table class="compact checks"><thead><tr><th>준비 상태</th><th>수행 동작</th><th>예상 결과</th><th>실제 결과</th></tr></thead><tbody>
-<tr><td>전주 312·대구 701호</td><td>공강 필터, 전환 후 새로고침</td><td>필터 적용, 학교 선택 유지</td><td>13·14시 구분, 대구 84실</td></tr>
-<tr><td>학생·관리자 두 세션</td><td>저장·수정·취소·재접수·승인</td><td>두 화면의 상태 일치</td><td>즐겨찾기 유지, 잠김 표시</td></tr>
-<tr><td>관리자, 일요일</td><td>일정 등록·중복·삭제</td><td>직접 추가한 일정만 삭제</td><td>중복 거절 후 0건</td></tr>
-<tr><td>비회원과 6개 너비</td><td>페이지 이동·제보·초기화</td><td>가로 넘침 없음, 인증 요청</td><td>320~1,440px 통과, 로그인 창</td></tr>
-<tr><td>대학 8곳</td><td>대표 캠퍼스 확인, 강릉으로 전환</td><td>학교별 목록과 출처 일치</td><td>강릉 244실, 8월 6일 자료</td></tr>
-<tr><td>208호, 이화여대 학505</td><td>공강 필터와 13:45 경계 확인</td><td>불확실 제외, 종료 즉시 공강</td><td>208호 제외, 학505 공강</td></tr>
-</tbody></table>
-<h3>수집 규칙　<small>tests/test_collect.py · 6개</small></h3>
-<table class="compact checks"><thead><tr><th>준비 상태</th><th>수행 동작</th><th>예상 결과</th><th>실제 결과</th></tr></thead><tbody>
-<tr><td>확정·불확실 구간 겹침</td><td>구간 병합</td><td>겹친 부분만 확정 우선</td><td>확정 1개, 불확실 2개</td></tr>
-<tr><td>한 강좌, 두 장소</td><td>요일별 배정 비교</td><td>같은 시각만 확인 필요</td><td>수요일 2곳만 해당</td></tr>
-<tr><td>경북대 소속·장소 차이</td><td>강의실 위치를 우선 적용</td><td>실제 건물로 분류</td><td>상주·대구·칠곡 일치</td></tr>
-<tr><td>제주대 블렌디드 강좌</td><td>1.5S, 8B, 야간 교시 해석</td><td>1.5S는 정규 교시에서 제외</td><td>8B와 야간 시각도 일치</td></tr>
-<tr><td>단독·복수 호실 표기</td><td>B119와 514,B119 변환</td><td>같은 호실로 통합</td><td>B119 한 방에 반영</td></tr>
-<tr><td>강원대 일반·A 교시</td><td>두 표기와 연속 교시 해석</td><td>50분·75분 구분</td><td>시작·종료 4건 일치</td></tr>
-</tbody></table>
-<h3>시간표와 화면을 얼마나 대조했나</h3>
-<p>공개 엑셀 22개를 다시 수집했다. 두 차례의 원본에서 만든 시간표 파일의 SHA-256 값이 같았다. 전북대와 대구교대는 수집기와 별도로 원본을 읽어 731실의 일주일을 30분씩 나눈 163,744칸을 비교했다. 나머지 6개 대학 4,548실은 원본의 시간과 장소 표기를 별도로 읽었다. 서비스에 포함한 방의 배정과 불확실한 구간이 모두 일치했다.</p>
-<p>5,279실의 시간표를 12월 7~13일 매일 08시부터 23시 59분까지 1분 단위로 펼쳤다. 35,474,880건 모두 화면의 상태와 남은 공강 길이가 일치했다. 실제 점유 여부와 누락된 수업은 확인할 수 없다.</p>
-<div class="note"><b>유사 서비스와 이번 과제의 범위</b>　<a href="https://play.google.com/store/apps/details?id=com.vorlix.gonggangmap">공강맵</a>도 여러 캠퍼스의 빈 강의실과 다음 수업 시각을 안내한다. <a href="https://apps.apple.com/kr/app/a-zit/id6767470018">A-ZIT</a>도 현장 신고와 즐겨찾기를 제공한다. 이번 과제에서는 배정이 불확실한 시간을 어떻게 처리할지 정하고 제보 승인·만료와 오류 복구 과정을 검증했다.</div>
-<footer><span>Campus Gap　 /　 검증 기록과 비교 범위</span><b>08　 /　 08</b></footer>
+<header><strong>공강찾기</strong><span>04　검증 결과　/　05　기여와 자료 활용</span></header>
+<h3 class="first">JCloud 배포 확인</h3>
+<p>JCloud의 Ubuntu 24.04에 Node.js 24.24.0을 설치하고 systemd로 서비스를 실행한다. 배포 주소에서 받은 24개 캠퍼스의 시간표 45,829구간이 저장소의 자료와 모두 일치했다.</p>
+<p>12월 17일에는 배포 주소에서 핵심 흐름을 처음부터 끝까지 확인했다. 학생으로 로그인해 312호를 ‘잠김’으로 제보하자 검토 대기로 저장됐다. 같은 방에 한 번 더 제보하자 409로 거절됐다. 관리자로 로그인해 승인하자 312호가 ‘이용 제한’으로 바뀌었다.</p>
+<h3>알려진 제한사항</h3>
+<ul><li>관리자의 검토가 늦으면 제보를 쓸 수 있는 시간이 줄어든다. 여러 학생의 제보가 일치할 때 자동으로 승인하는 방식은 향후 과제로 남긴다.</li><li>학기가 끝나면 공강을 표시하지 않고 ‘비어 있음’ 제보도 받지 않는다. 전북대는 12월 22일까지 조회할 수 있다. 다음 학기에는 시간표를 다시 수집해야 한다.</li><li>시간표를 공지한 뒤에 바뀐 수업과 시험·보강·대관은 반영하지 못한다. 학부 자료만 공개한 대학은 대학원 수업이 빠질 수 있다.</li><li>배포 주소는 HTTP라서 시연용 계정만 사용한다. 많은 사용자가 동시에 접속하는 상황은 시험하지 않았다.</li></ul>
+<h2 class="five">기여와 자료 활용</h2>
+<h3>개인 기여</h3>
+<p>개인 과제로 진행했다. 나는 전북대를 먼저 지원하고 다른 대학으로 넓히는 범위를 정했다. 대학을 고른 뒤 캠퍼스를 바꾸는 방식과 ‘확인 필요’ 표시도 선택했다. GitHub 저장소와 JCloud 환경을 준비했고 배포 주소에서 학생과 관리자 로그인을 직접 확인했다.</p>
+<h3>AI 활용</h3>
+<p>OpenAI Codex가 화면, API, 수집기, 테스트 코드와 캠퍼스 그림을 만들었다. 실행 결과를 원본 시간표와 대조하면서 4쪽에 적은 문제를 찾아 수정했고 고친 내용은 테스트로 다시 확인했다. 보고서 초안을 만들 때도 사용했다.</p>
+<p>Claude Code로는 안내문의 요구사항과 프로젝트를 대조하고 12월 17일 배포 주소에서 제보와 승인을 조작해 결과를 확인했다. 보고서 정리와 시연 영상의 대본, 화면 녹화, 편집에도 사용했고 영상 해설은 직접 녹음했다.</p>
+<h3>외부 자료</h3>
+<p>시간표 원본: <a href="https://jump.jbnu.ac.kr/link?div=sucrPlan">전북대</a> · <a href="https://sugang.snu.ac.kr/">서울대</a> · <a href="https://onestop.pusan.ac.kr/page?menuCD=000000000000335">부산대</a> · <a href="https://www.knu.ac.kr/wbbs/wbbs/bbs/btin/stdViewBtin.action?btin.bltn_no=11784076323640&amp;btin.inpt_nbr=2018750&amp;menu_idx=42">경북대</a> · <a href="https://www.kangwon.ac.kr/ko/bbs/720/detail.do?pageIndex=125&amp;pageItm=10&amp;pstSn=2536&amp;searchGbn=0&amp;searchOrderSort=0">강원대</a> · <a href="https://cms.jejunu.ac.kr/ara/noticesurvey/outEvent.htm?category=321&amp;act=view&amp;seq=278363">제주대</a> · <a href="https://www.ewha.ac.kr/ewha/bachelor/timetable.do">이화여대</a> · <a href="https://dnue.ac.kr/kor/CMS/Board/Board.do?board_seq=18603&amp;mCode=MN226&amp;mgr_seq=30&amp;mode=view">대구교대</a><br>교시와 추가 자료: <a href="https://www.jbnu.ac.kr/web/Board/215187/detailView.do?menu=2532">전북대 수강편람</a> · <a href="https://csai.jbnu.ac.kr/bbs/csai/4929/353347/download.do#page=12">전북대 교시 기준</a> · <a href="https://www.kangwon.ac.kr/ko/bbs/720/detail.do?pageIndex=81&amp;pageItm=10&amp;pstSn=2534&amp;searchGbn=0&amp;searchOrderSort=0">강원대 삼척·도계</a> · <a href="https://www.kangwon.ac.kr/ko/bbs/720/detail.do?pageIndex=39&amp;pageItm=10&amp;pstSn=2545&amp;searchGbn=0&amp;searchOrderSort=0">강원대 강릉·원주</a> · <a href="https://www.knu.ac.kr/wbbs/wbbs/contents/curriculum2/syllabus/index_time.html">경북대 교시표</a> · <a href="https://www.kangwon.ac.kr/ko/conts/465/web.do">강원대 교시표</a><br>글꼴과 아이콘: <a href="https://github.com/orioncactus/pretendard">Pretendard</a> · <a href="https://lucide.dev/">Lucide</a></p>
+<footer><span>04　검증 결과　/　05　기여와 자료 활용</span><b>06　 /　 06</b></footer>
 </section>
 </body></html>
