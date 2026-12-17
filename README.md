@@ -33,7 +33,6 @@ npm start
 | COOKIE_SECURE | false | HTTPS 운영 환경에서 true |
 | ADMIN_NAME, ADMIN_PASSWORD | 없음 | 관리자 등록 명령 전용 |
 | CHROME | 없음 | 테스트와 수집에서 대체 Chromium 실행 파일을 지정할 때 사용 |
-| BIND_IP | 127.0.0.1 | Docker Compose에서 호스트에 공개할 주소 |
 
 ## 2분 사용 흐름
 

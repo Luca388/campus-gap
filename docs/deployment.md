@@ -6,33 +6,11 @@
 
 과목에서 제공한 인스턴스에 접속해 허용된 외부 포트를 확인합니다. SSH 키는 로컬에 두고 해당 저장소를 읽을 수 있는 권한으로 코드를 받습니다. 공용 서버에 개인 계정 토큰을 남기지 마세요. 데이터 디렉터리는 서버의 지속 저장 공간에 둡니다.
 
-### Docker Compose 방식
-
-Docker와 Compose 플러그인이 설치된 서버에서 실행합니다. 기본은 127.0.0.1의 4173 포트에만 연결됩니다. HTTPS 리버스 프록시에서 앱 전체 경로를 이 포트로 전달하는 구성을 권장합니다. 프론트엔드는 상대 경로 /api를 사용합니다.
-
-```sh
-git clone https://github.com/Luca388/campus-gap.git
-cd campus-gap
-docker compose config --quiet
-docker compose up -d --build
-docker compose ps
-docker compose exec campus-gap npm run demo
-curl -fsS --get --data-urlencode 'campus=전주' http://127.0.0.1:4173/api/rooms | wc -c
-```
-
-시연 계정은 컨테이너의 /app/.local 아래에 생성됩니다. 실행 결과에 표시된 경로를 확인하고 비공개로 관리합니다. 로컬 계정 파일을 서버로 복사하지 않습니다. 재배포 시 기존 볼륨을 유지합니다. 공개 시간표를 교체할 때는 백업 후 `docker compose exec campus-gap npm run sync`를 실행합니다.
-
-- HTTPS 프록시에서 서비스할 때는 .env의 COOKIE_SECURE=true를 지정합니다.
-- 포트에 직접 연결해야 하면 .env에 BIND_IP=0.0.0.0과 PORT를 설정하고 학교 정책에 맞게 접근 범위를 제한합니다. HTTP에서는 자격 증명이 보호되지 않으므로 실제 사용자 계정은 HTTPS에서만 사용합니다.
-- `docker compose logs --tail 50 campus-gap`으로 시작 오류를 확인합니다. 볼륨을 삭제하면 계정, 즐겨찾기, 제보 데이터가 사라집니다.
-
-### Node 직접 실행
-
-Node.js 24와 npm을 설치한 서버에서는 README의 npm ci, npm run build, npm start 순서를 사용합니다. 프로젝트 경로를 작업 디렉터리로 지정하고 서비스 관리자로 Node 프로세스를 유지합니다. systemd 설정은 [campus-gap.service](../deploy/campus-gap.service)의 사용자와 경로를 서버에 맞게 바꿔 사용합니다.
+Node.js 24와 npm을 설치한 서버에서는 README의 npm ci, npm run build, npm start 순서를 사용합니다. 프로젝트 경로를 작업 디렉터리로 지정하고 서비스 관리자로 Node 프로세스를 유지합니다. systemd 설정은 [campus-gap.service](../deploy/campus-gap.service)의 사용자와 경로를 서버에 맞게 바꿔 사용합니다. HTTPS 프록시로 서비스할 때는 COOKIE_SECURE=true를 지정합니다. HTTP에서는 자격 증명이 보호되지 않으므로 시연용 계정만 사용합니다.
 
 ## 이 프로젝트의 배포 검증 기록
 
-2026년 12월 14일 Ubuntu 24.04 x86_64 인스턴스에서 다음 절차를 검증했습니다. 실제 배포에는 Docker를 사용하지 않았습니다. Docker는 Compose 구성 검사만 수행했습니다.
+2026년 12월 14일 Ubuntu 24.04 x86_64 인스턴스에서 다음 절차를 검증했습니다.
 
 1. 앱 전용 디렉터리에 Node.js 24.24.0 공식 아카이브를 내려받고 SHA-256 검증 후 runtime에 풀었습니다. app은 소스와 빌드, data는 SQLite와 환경설정 전용입니다.
 2. 별도 배포 폴더에 소스와 시간표를 전송해 체크섬을 대조했습니다. npm ci로 의존성을 설치했고 npm test의 20개 테스트와 npm run build가 통과했습니다.
